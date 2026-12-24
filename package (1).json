@@ -1,0 +1,16 @@
+{
+  "name": "arsegramm-server",
+  "version": "4.3.0",
+  "description": "Arsegramm messenger server: Node.js + WebSocket, ArseCoin wallet, promo code, gifts, roles, admin API, history sync.",
+  "private": true,
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.23.3"
+  }
+}
