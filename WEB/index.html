@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#3390ec">
+  <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
+  <title>Arsegramm</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
+  <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Arsegramm">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+</head>
+<body>
+
+  <!-- ============ AUTH SCREEN ============ -->
+  <div id="authScreen" class="auth-screen" hidden>
+    <div class="auth-shell">
+      <section class="auth-hero" aria-label="О Arsegramm">
+        <div class="auth-hero-badge">
+          <img src="storage/icons/arsegramm-logo.png" alt="Arsegramm" width="72" height="72">
+        </div>
+        <span class="auth-kicker">Мессенджер нового поколения</span>
+        <h2>Общение. Подарки.<br><span>ArseCoin.</span></h2>
+        <p>Личные чаты, файлы, подарки и внутренняя валюта — в одном приложении для компьютера, браузера и Android.</p>
+        <ul class="auth-points">
+          <li><i></i>Сообщения, файлы и уведомления в реальном времени</li>
+          <li><i></i>Коллекционные подарки: лимитированные тиражи, улучшения и обмен на AC</li>
+          <li><i></i>Ежедневный бонус +50 ArseCoin и секретный спецкод в кошельке</li>
+        </ul>
+      </section>
+
+      <div class="auth-card">
+        <div class="auth-logo">
+          <div class="auth-brand-row">
+            <span class="logo-badge">
+              <img src="storage/icons/arsegramm-logo.png" alt="" width="28" height="28">
+            </span>
+            <span class="auth-brand-name">Arsegramm</span>
+          </div>
+          <h1>Добро пожаловать</h1>
+          <p>Войдите или создайте аккаунт, чтобы начать общение.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" data-auth-tab="register" role="tab">Регистрация</button>
+          <button type="button" class="auth-tab" data-auth-tab="login" role="tab">Вход</button>
+        </div>
+
+        <form id="registerForm" class="auth-form" autocomplete="off">
+          <div class="field-row">
+            <label class="field">
+              <span>Имя</span>
+              <input id="regFullName" type="text" maxlength="50" placeholder="Как вас называть" required>
+            </label>
+            <label class="field">
+              <span>Username</span>
+              <input id="regUsername" type="text" maxlength="20" placeholder="arse_user" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required>
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field">
+              <span>Пароль</span>
+              <input id="regPassword" type="password" maxlength="100" placeholder="Минимум 6 символов" minlength="6" autocomplete="new-password" required>
+            </label>
+            <label class="field">
+              <span>Повторите пароль</span>
+              <input id="regPasswordRepeat" type="password" maxlength="100" placeholder="Ещё раз" minlength="6" autocomplete="new-password" required>
+            </label>
+          </div>
+          <label class="field">
+            <span>Аватар (ссылка или файл)</span>
+            <div class="avatar-pick-row">
+              <input id="regAvatar" type="text" maxlength="500" placeholder="https://… (необязательно)" style="flex:1">
+              <button type="button" id="regAvatarPick" class="btn secondary sm">Фото</button>
+              <img id="regAvatarPreview" class="avatar-prev-sm" alt="" hidden>
+            </div>
+          </label>
+          <label class="field">
+            <span>О себе</span>
+            <input id="regDescription" type="text" maxlength="300" placeholder="Пара слов о себе (необязательно)">
+          </label>
+          <button type="submit" class="btn primary block auth-submit" id="regSubmit">Создать аккаунт</button>
+          <p class="auth-note">Стартовый баланс — <b>0 ArseCoin</b>. Ежедневный бонус — <b>+<span id="regBonusCoins">50</span> AC</b>.</p>
+        </form>
+
+        <form id="loginForm" class="auth-form" autocomplete="off" hidden>
+          <label class="field">
+            <span>Username</span>
+            <input id="loginUsername" type="text" maxlength="20" placeholder="username" autocomplete="username" required>
+          </label>
+          <label class="field">
+            <span>Пароль</span>
+            <input id="loginPassword" type="password" maxlength="100" placeholder="Пароль" autocomplete="current-password" required>
+          </label>
+          <button type="submit" class="btn primary block auth-submit" id="loginSubmit">Войти</button>
+          <p class="auth-note">Используйте тот же аккаунт на компьютере, в браузере и на Android.</p>
+        </form>
+
+        <div id="authError" class="auth-error" hidden></div>
+
+        <div class="auth-server">
+          <span>Сервер: <b id="authServerLabel">—</b></span>
+          <button type="button" id="authChangeServerBtn" class="link-btn">Изменить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MAIN APP ============ -->
+  <div id="app" class="app" hidden>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <header class="side-head">
+        <div class="brand">
+          <span class="logo-badge">
+            <img src="storage/icons/arsegramm-logo.png" alt="" width="30" height="30">
+          </span>
+          <span class="brand-name">Arsegramm</span>
+          <span id="totalUnread" class="total-unread" hidden></span>
+          <span id="connPill" class="conn-pill connecting"><i id="connDot"></i><span id="connText">Подключение…</span></span>
+        </div>
+      </header>
+
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="userSearch" type="text" placeholder="Поиск чатов и пользователей" autocomplete="off">
+        </div>
+        <button id="newChatBtn" class="icon-btn accent-btn" title="Новый чат" aria-label="Новый чат">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-row" aria-label="Разделы">
+        <button class="nav-btn" id="navContacts" title="Контакты" aria-label="Контакты">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </button>
+        <button class="nav-btn" id="navFavorites" title="Избранное" aria-label="Избранное">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button class="nav-btn" id="navArchive" title="Архив чатов" aria-label="Архив чатов">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+        </button>
+        <button class="nav-btn" id="navNotifications" title="Уведомления" aria-label="Уведомления">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span id="notifBadge" class="nav-badge" hidden></span>
+        </button>
+        <button class="nav-btn wallet-pill" id="navWallet" title="ArseCoin — кошелёк и подарки" aria-label="Кошелёк ArseCoin">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2c-.5-.8-1.5-1.3-2.8-1.3-1.8 0-3 1-3 2.3 0 1.2.9 1.8 2.7 2.2 1.8.4 2.8 1 2.8 2.3 0 1.3-1.3 2.3-3.2 2.3-1.4 0-2.5-.5-3.1-1.4"/><line x1="12" y1="6.3" x2="12" y2="7.5"/><line x1="12" y1="17" x2="12" y2="18.2"/></svg>
+          <span id="navCoins">—</span>
+        </button>
+        <button class="nav-btn admin-btn" id="navAdmin" title="Админ-панель" aria-label="Админ-панель" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </button>
+        <button class="nav-btn" id="navServer" title="Сервер" aria-label="Сервер">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+        </button>
+        <button class="nav-btn" id="navSettings" title="Настройки" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+        </button>
+        <button class="nav-btn nav-profile" id="navProfile" title="Профиль" aria-label="Профиль">
+          <span id="navProfileAvatar" class="avatar tiny"></span>
+        </button>
+      </nav>
+
+      <div id="searchResults" class="search-results" hidden></div>
+      <div id="chatsList" class="chats-list"></div>
+
+      <button id="meButton" class="me-bar" type="button" title="Открыть профиль">
+        <span id="meAvatar" class="avatar small"></span>
+        <span class="me-text">
+          <span id="meName" class="me-name"></span>
+          <span id="meUsername" class="me-username"></span>
+        </span>
+        <span id="meCoins" class="me-coins" title="Баланс ArseCoin"></span>
+      </button>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-area" id="chatArea" data-wallpaper="default">
+      <div id="chatEmpty" class="chat-empty">
+        <div class="empty-logo">
+          <img src="storage/icons/arsegramm-app.svg" alt="Arsegramm" width="112" height="112">
+        </div>
+        <h2>Arsegramm</h2>
+        <p>Выберите чат слева или начните новый разговор</p>
+        <div class="empty-chips">
+          <span>Сообщения</span><span>Файлы</span><span>Подарки</span><span>ArseCoin</span>
+        </div>
+      </div>
+
+      <section id="chatView" class="chat-view" hidden>
+        <header class="chat-header" id="chatHeader">
+          <button id="backBtn" class="icon-btn back-btn" title="Назад" aria-label="Назад">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          </button>
+          <button id="chatHeaderInfo" class="chat-peer" type="button" title="Открыть профиль">
+            <span id="chatAvatarWrap" class="avatar-wrap"><span id="chatAvatar" class="avatar header"></span></span>
+            <span class="chat-peer-text">
+              <span id="chatName" class="chat-name"></span>
+              <span id="chatStatus" class="chat-status"></span>
+            </span>
+          </button>
+          <div class="chat-header-actions">
+            <button id="chatSearchBtn" class="icon-btn" title="Поиск в чате" aria-label="Поиск в чате">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </button>
+            <button id="chatGiftBtn" class="icon-btn gift-btn" title="Отправить подарок" aria-label="Отправить подарок">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+            </button>
+            <button id="chatArchiveBtn" class="icon-btn" title="Архивировать чат" aria-label="Архивировать чат">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="pinnedBar" class="pinned-bar" hidden></div>
+
+        <div id="chatSearchBar" class="chat-search-bar" hidden>
+          <input id="chatSearchInput" type="text" placeholder="Поиск по сообщениям…" autocomplete="off">
+          <span id="chatSearchCount" class="chat-search-count"></span>
+          <button id="chatSearchPrev" class="icon-btn small" title="Предыдущее" aria-label="Предыдущее">↑</button>
+          <button id="chatSearchNext" class="icon-btn small" title="Следующее" aria-label="Следующее">↓</button>
+          <button id="chatSearchClose" class="icon-btn small" title="Закрыть поиск" aria-label="Закрыть поиск">✕</button>
+        </div>
+
+        <div id="dropHint" class="drop-hint" hidden><div class="drop-hint-card"><b>Отпустите, чтобы отправить</b><span>Фото уйдут альбомом, остальные файлы — документами</span></div></div>
+        <div id="messagesArea" class="messages-area"></div>
+
+        <div class="composer" id="composer">
+          <div id="composeBar" class="compose-bar" hidden>
+            <span class="compose-line"></span>
+            <div class="compose-text">
+              <b id="composeTitle">Ответ</b>
+              <span id="composePreview"></span>
+            </div>
+            <button id="composeCancel" class="icon-btn small" title="Отмена" aria-label="Отмена">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div id="emojiPanel" class="emoji-panel" hidden></div>
+
+          <div id="attachMenu" class="attach-menu" hidden>
+            <button type="button" class="attach-item" data-attach="photo" id="attachPhotoBtn">
+              <span class="attach-ico photo">🖼</span>
+              <span class="attach-text"><b>Фото</b><small>Одно или несколько — уйдут альбомом, сжатие до 1920px</small></span>
+            </button>
+            <button type="button" class="attach-item" data-attach="file" id="attachFileBtn">
+              <span class="attach-ico file">📎</span>
+              <span class="attach-text"><b>Файл</b><small>Документы, архивы, аудио и видео</small></span>
+            </button>
+          </div>
+
+          <div class="composer-box">
+            <button id="attachBtn" class="icon-btn" title="Прикрепить фото или файл" aria-label="Прикрепить фото или файл">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+            </button>
+            <textarea id="messageInput" rows="1" maxlength="4000" placeholder="Написать сообщение…"></textarea>
+            <button id="emojiBtn" class="icon-btn" title="Эмодзи" aria-label="Эмодзи">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <button id="sendBtn" class="icon-btn send-btn" title="Отправить" aria-label="Отправить">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ SHEET OVERLAY (sections) ============ -->
+  <div id="sheetOverlay" class="overlay sheet-overlay" hidden>
+    <div class="overlay-backdrop" data-close-sheet></div>
+    <aside class="sheet" role="dialog" aria-modal="true">
+      <header class="panel-header">
+        <h2 id="sheetTitle"></h2>
+        <button id="sheetCloseBtn" class="icon-btn" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+      <div id="sheetBody" class="sheet-body"></div>
+    </aside>
+  </div>
+
+  <!-- ============ MODAL OVERLAY ============ -->
+  <div id="modalOverlay" class="overlay modal-overlay" hidden>
+    <div class="overlay-backdrop" data-close-modal></div>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <header class="panel-header">
+        <h2 id="modalTitle"></h2>
+        <button id="modalCloseBtn" class="icon-btn" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </header>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN PANEL ============ -->
+  <div id="adminOverlay" class="admin-overlay" hidden>
+    <header class="admin-top">
+      <span class="logo-badge"><img src="storage/icons/arsegramm-logo.png" alt="" width="26" height="26"></span>
+      <h2>Админ-панель</h2>
+      <span id="adminRoleBadge" class="role-badge"></span>
+      <button id="adminCloseBtn" class="icon-btn" title="Закрыть админ-панель" aria-label="Закрыть админ-панель">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </header>
+    <div class="admin-layout">
+      <nav id="adminNav" class="admin-nav" aria-label="Разделы админ-панели"></nav>
+      <main id="adminMain" class="admin-main"></main>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box" aria-live="polite"></div>
+
+  <input type="file" id="fileInput" multiple hidden>
+  <input type="file" id="photoInput" accept="image/*" multiple hidden>
+  <input type="file" id="avatarInput" accept="image/*" hidden>
+  <input type="file" id="wallpaperInput" accept="image/*" hidden>
+
+  <script src="app/config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

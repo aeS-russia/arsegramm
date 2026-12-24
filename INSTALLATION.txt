@@ -1,0 +1,144 @@
+﻿Arsegramm 4.2.0 — установка и первый запуск
+==========================================
+
+Содержание
+----------
+  1. Windows: портативный Arsegramm.exe
+  2. Windows: приложение Electron (установщик и портативный архив)
+  3. Android: Arsegramm.apk
+  4. macOS: Arsegramm.dmg / Arsegramm.app
+  5. WEB: статический сайт (PWA)
+  6. Сервер Arsegramm из исходников
+  7. Первый вход и аккаунт Owner
+  8. Данные, резервные копии и обновление
+  9. Проверка контрольных сумм
+
+1. Windows: портативный Arsegramm.exe
+-------------------------------------
+  Требования: Windows 10/11 x64. Node.js, npm и другие файлы НЕ нужны.
+  1. Скопируйте Windows\Arsegramm.exe в любую папку (например, D:\Arsegramm\).
+  2. Запустите Arsegramm.exe. Он запустит локальный сервер на http://127.0.0.1:8080
+     (если порт занят — на свободном порту) и откроет браузер.
+  3. Данные хранятся в %LOCALAPPDATA%\Arsegramm (data\arsegramm.sqlite, JSON-зеркало
+     в data\, резервные копии в data\backups\, загрузки в storage\uploads\).
+  4. Повторный запуск Arsegramm.exe просто откроет браузер с уже работающим сервером.
+     Остановить сервер: закрыть окно консоли Arsegramm.exe.
+  5. Чтобы к серверу могли подключаться телефон (Android) и другие компьютеры в
+     локальной сети, разрешите Arsegramm.exe в брандмауэре Windows для частных сетей.
+     Адрес для Android: http://<IP-компьютера>:8080 (IP: ipconfig → IPv4-адрес).
+  6. Необязательно: положите рядом с Arsegramm.exe файл .env (образец — .env.example
+     в проекте), чтобы задать PORT, HOST, ARSEGRAMM_OWNER, ARSEGRAMM_PROMO_CODE,
+     CORS_ORIGINS и лимиты.
+
+2. Windows: приложение Electron
+-------------------------------
+  Дополнительные сборки для Windows (в этот релиз не входят, лежат в проекте):
+    desktop\dist\Arsegramm Setup.exe       — установщик (копия: downloads\Arsegramm-Setup.exe)
+    desktop\dist\Arsegramm-4.2.0-win.zip    — портативный архив приложения
+    desktop\dist\win-unpacked\Arsegramm.exe — распакованное приложение
+  Приложение запускает встроенный сервер (resources\server\server.js) через
+  собственный Node-режим Electron; внешний Node.js не нужен. Данные:
+  %APPDATA%\Arsegramm\server-data, состояние окна — %APPDATA%\Arsegramm\window-state.json.
+  Установщик не подписан — SmartScreen может предупредить: «Подробнее» → «Выполнить в любом случае».
+
+3. Android: Arsegramm.apk
+-------------------------
+  Требования: Android 7.0+ (minSdk 24), свободный доступ к серверу Arsegramm.
+  1. Скопируйте Android\Arsegramm.apk на телефон или скачайте его с сайта Arsegramm.
+  2. Разрешите установку из неизвестных источников для файлового менеджера и
+     установите APK. Подпись APK — релизный ключ Arsegramm (APK Signature Scheme v2+v3).
+  3. Запустите Arsegramm. На экране первого запуска укажите адрес сервера:
+       - http://<IP-компьютера>:8080 — если сервер запущен через Windows\Arsegramm.exe
+         на компьютере в той же Wi-Fi/локальной сети (разрешите брандмауэр);
+       - https://ваш-сервер — если сервер развёрнут в интернете (Render/Railway/VPS).
+     Нажмите «Проверить» (сервер ответит своим именем и версией), затем «Сохранить».
+  4. Интерфейс мессенджера уже встроен в APK (assets/www) и открывается без компьютера;
+     без доступного сервера можно нажать «Открыть без сервера», но для входа и
+     переписки сервер обязателен. Встроенного backend-сервера (Node.js) в APK нет.
+  5. Сменить адрес сервера можно позже из интерфейса приложения.
+  6. Обновление: устанавливайте новый APK поверх старого — он подписан тем же ключом
+     (android-apk\arsegramm-release.keystore, alias arsegramm, пароль arsegramm2026;
+     храните keystore в надёжном месте).
+
+4. macOS: Arsegramm.dmg / Arsegramm.app
+---------------------------------------
+  Требования: macOS 13 (Ventura) или новее (LSMinimumSystemVersion 13.0);
+  поддерживаются Apple Silicon (arm64) и Intel (x86_64) — приложение универсальное.
+  Внешний Node.js не нужен: сервер встроен в приложение.
+  1. Откройте macOS\Arsegramm.dmg и перетащите Arsegramm.app в папку «Программы».
+     (Папка macOS\Arsegramm.app — то же приложение деревом, но в ней на Windows
+     симлинки framework'ов заменены файлами-заместителями. Для запуска на Mac
+     используйте DMG или распакуйте ZIP архиватором, сохраняющим символические
+     ссылки, — symlink-записи в ZIP записаны корректно.)
+  2. Сборка НЕ подписана и НЕ нотаризована, поэтому Gatekeeper её заблокирует.
+     Вариант А: правой кнопкой (Control+клик) по Arsegramm.app → «Открыть» → «Открыть».
+     Вариант Б (Терминал):
+       xattr -dr com.apple.quarantine /Applications/Arsegramm.app
+       open /Applications/Arsegramm.app
+     При необходимости локальной переподписи:
+       codesign --force --deep --sign - /Applications/Arsegramm.app
+  3. Приложение запускает встроенный локальный сервер на http://127.0.0.1:<порт> и
+     открывает окно мессенджера. Данные: ~/Library/Application Support/Arsegramm/server-data.
+  4. Для полноценной подписи и нотаризации (Developer ID + notarytool) сборку нужно
+     пересобрать/подписать на Mac с сертификатом Apple Developer.
+
+5. WEB: статический сайт (PWA)
+------------------------------
+  Содержимое папки WEB/ — готовая статическая сборка (index.html, 404.html, app.js,
+  app.css, config.js, manifest.json, sw.js, favicon.ico, icons/, storage/icons/).
+  Вариант А (GitHub Pages): загрузите файлы из WEB/ в репозиторий (ветка/папка Pages),
+    сайт откроется по адресу https://USERNAME.github.io/<репозиторий>/.
+  Вариант Б (любой HTTPS-хостинг): выложите WEB/ как корень сайта или подпапку.
+  При первом открытии сайт попросит указать адрес сервера Arsegramm — введите
+  https://ваш-сервер (или http://IP:8080). Адрес можно вшить при сборке:
+    node scripts/build-web.js --server https://ваш-сервер
+  Service worker (офлайн-оболочка) работает только на HTTPS или localhost.
+  Тот же сайт-лендинг доступен с любого работающего сервера по пути /site/.
+
+6. Сервер Arsegramm из исходников
+---------------------------------
+  Нужен для WEB-версии, Android-приложения и публичного доступа.
+  Требования: Node.js 24+ (проверено на 24.21.0).
+    cd server
+    npm install          # единственная зависимость — ws
+    node server.js       # http://127.0.0.1:8080
+  Настройки: config/server.json (создаётся автоматически) и переменные окружения
+  (.env в корне проекта или рядом с Arsegramm.exe): PORT, HOST, ARSEGRAMM_DATA_ROOT,
+  ARSEGRAMM_OWNER, ARSEGRAMM_PROMO_CODE, CORS_ORIGINS, ARSEGRAMM_MAX_FILE_MB,
+  ARSEGRAMM_MAX_MESSAGE_LENGTH.
+  Хостинг: Render / Railway / VPS / Docker — см. BACKEND_DEPLOY_GUIDE.md, Dockerfile,
+  render.yaml, railway.json, Procfile. Для публичного сервера нужен HTTPS.
+
+7. Первый вход и аккаунт Owner
+------------------------------
+  * Откройте клиент (браузер, приложение или Android) и зарегистрируйте аккаунт:
+    логин, имя, пароль (не короче 6 символов) — или войдите в существующий.
+  * Владелец — логин ezovsk1y (или значение ARSEGRAMM_OWNER): он закреплён на сервере,
+    второй Owner невозможен. Если аккаунт ezovsk1y уже есть в данных сервера, он
+    автоматически получает роль owner и статусы DEV, Verified, Organization «dev»
+    без удаления и пересоздания аккаунта.
+  * В админ-панели Owner видит раздел «Верификация»: поиск по логину, выдача и отзыв
+    DEV / Verified / Organization с обязательной причиной, история изменений.
+  * Выход из аккаунта (кнопка «Выйти») завершает только текущую сессию; все данные
+    аккаунта сохраняются.
+
+8. Данные, резервные копии и обновление
+---------------------------------------
+  * Основное хранилище — SQLite data/arsegramm.sqlite (WAL, synchronous=FULL);
+    JSON-файлы в data/ — читаемое зеркало; резервные копии — data/backups/backup-*
+    (создаются при старте, при миграции, при штатном завершении и раз в сутки;
+    хранятся 10 последних). При повреждении БД она восстанавливается из копии или
+    JSON-зеркала автоматически.
+  * Перед обновлением сервера сделайте копию папки данных (data/, config/, storage/).
+  * Обновление приложений: Windows/Android/macOS — замените исполняемый файл/APK/
+    приложение на новый; WEB — обновите файлы в WEB/. Данные на сервере сохраняются.
+
+9. Проверка контрольных сумм
+----------------------------
+  CHECKSUMS.txt содержит SHA-256 каждого файла релиза (пути относительно папки
+  Arsegramm-4.2.0-Release), кроме 14 символических ссылок внутри macOS/Arsegramm.app
+  (в ZIP это symlink-записи, а в папке релиза на Windows — файлы-заместители).
+  Проверка:
+    Windows:  certutil -hashfile Windows\Arsegramm.exe SHA256
+    macOS:    cd Arsegramm-4.2.0-Release && shasum -a 256 -c CHECKSUMS.txt
+    Linux:    cd Arsegramm-4.2.0-Release && sha256sum -c CHECKSUMS.txt
