@@ -273,3 +273,61 @@ html,body{background:var(--bg)!important;color:var(--text)!important}
 #chatArea > #chatView > #messagesArea > .msg{flex:0 0 auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
 #chatArea > #chatView > #composer{flex:0 0 auto!important}
 @media(min-width:861px){#app.app{min-width:0!important}#chatArea > #chatView{height:100%!important}}
+
+/* 8.6 — Arsegramm identity, dedicated navigation rail and responsive workspace */
+#app.app{display:grid!important;grid-template-columns:minmax(330px,390px) minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;width:100%!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;border:0!important;border-radius:0!important}
+#sidebar.sidebar{position:relative!important;grid-column:1!important;grid-row:1!important;width:auto!important;min-width:0!important;max-width:none!important;height:100%!important;min-height:0!important;padding:0 0 0 66px!important;box-sizing:border-box!important;overflow:hidden!important;border-right:1px solid var(--border)!important}
+#sidebar>.side-head,#sidebar>.search-row,#sidebar>.mobile-home-card,#sidebar>#searchResults,#sidebar>#chatsList,#sidebar>#meButton{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#sidebar>.side-head{padding-left:12px!important}
+#sidebar>.search-row{padding-left:10px!important;padding-right:10px!important}
+#sidebar>#chatsList{min-height:0!important;flex:1 1 auto!important;overflow-y:auto!important}
+#sidebar>.me-bar{margin:8px!important;width:calc(100% - 16px)!important}
+#sidebar>.nav-row{position:absolute!important;z-index:20!important;left:0!important;top:0!important;bottom:0!important;width:66px!important;height:100%!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:14px 8px!important;margin:0!important;background:var(--panel-3)!important;border:0!important;border-right:1px solid var(--border)!important;border-radius:0!important;box-sizing:border-box!important}
+#sidebar>.nav-row .nav-btn{width:46px!important;height:44px!important;min-width:46px!important;min-height:44px!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;border:0!important;border-radius:8px!important;background:transparent!important;color:var(--text-2)!important}
+#sidebar>.nav-row .nav-btn:hover,#sidebar>.nav-row .nav-btn.active{background:var(--active)!important;color:var(--text)!important}
+#sidebar>.nav-row .wallet-pill{font-size:10px!important}
+#sidebar>.nav-row .nav-profile{margin-top:auto!important}
+#chatArea.chat-area{grid-column:2!important;grid-row:1!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#chatArea>#chatView{width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important}
+#chatArea>#chatView>.chat-header,#chatArea>#chatView>#messagesArea,#chatArea>#chatView>#composer{width:100%!important;max-width:none!important;min-width:0!important}
+#chatArea>#chatView>#messagesArea{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+#chatArea>#chatView>#composer{flex:0 0 auto!important}
+#sidebar .brand-name{font-weight:750!important;letter-spacing:-.25px!important}
+#sidebar .logo-badge{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+#sidebar .logo-badge img{width:30px!important;height:30px!important;object-fit:contain!important}
+#adminOverlay{background:var(--bg)!important;color:var(--text)!important}
+#adminOverlay .admin-top{background:var(--panel)!important;border-bottom:1px solid var(--border)!important;backdrop-filter:none!important}
+#adminOverlay .admin-top h2{color:var(--text)!important;letter-spacing:0!important;text-transform:none!important}
+#adminOverlay .admin-top .logo-badge{background:transparent!important;border:0!important;box-shadow:none!important}
+#adminOverlay .admin-layout{display:grid!important;grid-template-columns:220px minmax(0,1fr)!important;min-height:0!important}
+#adminOverlay .admin-nav{background:var(--panel)!important;border-right:1px solid var(--border)!important;padding:12px!important}
+#adminOverlay .admin-nav button,#adminOverlay .admin-nav [data-admin-section]{border-radius:7px!important;box-shadow:none!important}
+#adminOverlay .admin-main{background:var(--bg)!important;color:var(--text)!important;padding:22px!important;min-width:0!important}
+#adminOverlay .admin-card,#adminOverlay .admin-stat{background:var(--panel)!important;border:1px solid var(--border)!important;box-shadow:none!important;border-radius:9px!important}
+#adminOverlay .verification-controls{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:8px!important}
+#adminOverlay .verification-toggle{display:inline-flex!important;align-items:center!important;gap:7px!important;padding:7px 10px!important;border:1px solid var(--border)!important;border-radius:7px!important;background:var(--panel-2)!important;color:var(--text)!important;font-size:12px!important;cursor:pointer!important}
+#adminOverlay .verification-toggle input{width:15px!important;height:15px!important;accent-color:var(--accent)!important;margin:0!important}
+#adminOverlay .verification-toggle:has(input:checked){background:var(--accent-soft)!important;border-color:var(--accent)!important}
+@media(max-width:900px){
+ #app.app{grid-template-columns:minmax(280px,34vw) minmax(0,1fr)!important}
+ #sidebar.sidebar{padding-left:58px!important}
+ #sidebar>.nav-row{width:58px!important;padding-left:6px!important;padding-right:6px!important}
+ #sidebar>.nav-row .nav-btn{width:44px!important;min-width:44px!important}
+ #adminOverlay .admin-layout{grid-template-columns:180px minmax(0,1fr)!important}
+}
+@media(max-width:680px){
+ #app.app{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important}
+ #sidebar.sidebar{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0 0 66px!important;display:flex!important;z-index:2!important}
+ #sidebar>.nav-row{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;height:62px!important;flex-direction:row!important;justify-content:space-around!important;align-items:center!important;padding:5px 8px!important;border-right:0!important;border-top:1px solid var(--border)!important}
+ #sidebar>.nav-row .nav-btn{width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important}
+ #sidebar>.nav-row .nav-profile{margin-top:0!important}
+ #chatArea.chat-area{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;z-index:3!important;display:none!important}
+ #app.chat-open #sidebar.sidebar{display:none!important}
+ #app.chat-open #chatArea.chat-area{display:flex!important}
+ #chatArea>#chatView{height:100%!important}
+ #chatArea>#chatView>.chat-header{padding-top:max(8px,env(safe-area-inset-top))!important}
+ #chatArea>#chatView>#composer{padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+ #adminOverlay .admin-layout{display:flex!important;flex-direction:column!important;overflow:auto!important}
+ #adminOverlay .admin-nav{display:flex!important;flex-direction:row!important;overflow-x:auto!important;gap:6px!important;border-right:0!important;border-bottom:1px solid var(--border)!important;white-space:nowrap!important}
+ #adminOverlay .admin-main{padding:14px!important}
+}
