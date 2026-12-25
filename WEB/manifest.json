@@ -1,7 +1,7 @@
 {
-  "name": "Arsegramm",
-  "short_name": "Arsegramm",
-  "description": "Arsegramm — личные сообщения, профили, ArseCoin и цифровые подарки.",
+  "name": "Fungram",
+  "short_name": "Fungram",
+  "description": "Fungram — мессенджер для общения.",
   "lang": "ru",
   "dir": "ltr",
   "id": "./",
@@ -14,8 +14,8 @@
     "browser"
   ],
   "orientation": "any",
-  "background_color": "#f4f6f8",
-  "theme_color": "#315fcb",
+  "background_color": "#111418",
+  "theme_color": "#111418",
   "categories": [
     "social",
     "communication"
