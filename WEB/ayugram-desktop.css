@@ -262,3 +262,14 @@ html,body{background:var(--bg)!important;color:var(--text)!important}
 #chatArea .fun-empty-state{background:var(--chat-bg)!important;color:var(--text)!important}
 #chatArea .fun-empty-state h1{color:var(--text)!important}#chatArea .fun-empty-state p{color:var(--text-2)!important}
 @media(max-width:860px){#app.app{border:0!important;border-radius:0!important}#sidebar.sidebar{background:var(--panel)!important}}
+
+/* 8.5.0 — critical desktop conversation sizing.
+   The previous align-items:flex-start made .chat-view shrink to its intrinsic
+   content width (roughly 410px), leaving the rest of the conversation canvas empty. */
+#chatArea.chat-area{align-items:stretch!important;justify-content:flex-start!important;min-width:0!important;width:auto!important}
+#chatArea > #chatView.chat-view{display:flex!important;flex:1 1 0!important;width:100%!important;min-width:0!important;max-width:none!important;align-self:stretch!important}
+#chatArea > #chatView > .chat-header,#chatArea > #chatView > #messagesArea,#chatArea > #chatView > #composer{width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important}
+#chatArea > #chatView > #messagesArea{flex:1 1 0!important;align-items:stretch!important;overflow-y:auto!important;overflow-x:hidden!important}
+#chatArea > #chatView > #messagesArea > .msg{flex:0 0 auto!important;width:100%!important;max-width:none!important;box-sizing:border-box!important}
+#chatArea > #chatView > #composer{flex:0 0 auto!important}
+@media(min-width:861px){#app.app{min-width:0!important}#chatArea > #chatView{height:100%!important}}
