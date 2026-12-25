@@ -1,37 +1,38 @@
-# Arsegramm Cloud — миграция на Supabase
+# Arsegramm Cloud migration status
 
-Обновлено: 25 декабря 2026 года. Клиент: 5.0.0.
+Updated: 25 December 2026. Cloud API version: 6.2.0 (Edge Function deployment version 9).
 
-## Архитектура
+## Architecture
 
-- Фронтенд: GitHub Pages, каталог `WEB/`.
-- База и API: Supabase, проект `ghmghatetbhqavybgemp`, регион Frankfurt, тариф Free.
+- Frontend: GitHub Pages, directory `WEB/`.
+- Database/API: Supabase project `ghmghatetbhqavybgemp`, Frankfurt (`eu-central-1`), Free plan.
 - API: `https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api`.
-- Edge Function: `arsegramm-api`, активная версия 6.
-- Адрес API и публичный ключ встроены в `WEB/app/config.js`; пользователь не вводит и не выбирает сервер.
-- Секретный ключ базы хранится только в секретах Supabase и не попадает в браузер или Git.
+- Browser config: `WEB/app/config.js` with Supabase URL + publishable key only.
+- No local server selection or editable server URL. Root `config.js` is also Cloud-only. Legacy local backend is disabled by default.
 
-## Уже перенесено в Cloud API
+## Database
 
-- Регистрация, вход, выход и сессии.
-- Профиль и настройки пользователя.
-- Список пользователей и поиск.
-- Личные текстовые сообщения и «Избранное».
-- Загрузка истории переписки.
-- Передача сообщений через WebSocket Edge Function с проверкой сессии и опросом новых записей.
-- Базовые операции редактирования и удаления собственных сообщений.
-- Чтение баланса и ежедневный бонус.
+Arsegramm-specific tables use the `arsegramm_*` prefix and have RLS enabled. They include users, sessions, direct messages, groups/members/group messages, reactions, app state, uploads metadata, contacts, blocks, reports, coin transactions, gift catalog/inventory, audit, support, and verification history. Existing unrelated bot tables in the same Supabase project were not modified.
 
-Пароли хешируются PBKDF2-SHA-256 (310 000 итераций), сессии хранятся как SHA-256-хеши токенов. Пароли в открытом виде не сохраняются.
+## Cloud functionality currently implemented
 
-## Что ещё переносится
+- Registration, login, logout, hashed passwords, and hashed session tokens.
+- Stable numeric user ID formatted as 8 digits. Existing `ezovsk1y` row has database ID 1 (`00000001`).
+- Public profile lookup by ID.
+- Profile and settings read/update.
+- User listing/search.
+- Direct text messages, history, edit/delete own messages, WebSocket delivery/polling.
+- Contacts and block lists.
+- Wallet history, daily bonus, ArseCoin transfer through a database transaction function.
+- Premium plans and purchase.
+- Report creation and basic admin report/audit/stats/user views.
 
-Следующие функции старого Node.js backend пока не подключены к новой базе: вложения и файловое хранилище, групповые чаты, каталог и отправка подарков, переводы ArseCoin, Premium, контакты и блокировки, жалобы, модерация, административная панель, часть уведомлений, статусы прочтения и полноценное Presence/Typing. Для неподключённых API возвращается сообщение о переносе функции.
+The existing `ezovsk1y` database account is pinned to role `owner` and lifetime Arse Premium. This is stored server-side in Supabase.
 
-## Чистый запуск
+## Still incomplete
 
-Пользователь запросил сброс старой базы и сохранение только профиля `ezovsk1y`. Таблицы Arsegramm созданы заново и сейчас пусты: импорт старых JSON/SQLite данных не выполнялся. Первый зарегистрированный аккаунт должен иметь username `ezovsk1y`; после его создания обычная регистрация будет доступна для следующих пользователей. Пароль задаётся непосредственно в форме регистрации — не отправляйте его в переписку.
+The full legacy backend is not yet ported. Remaining work includes binary uploads and protected file downloads through Supabase Storage, complete group-chat API and realtime events, full gift catalog seeding/sending/upgrading/conversion, complete admin account moderation and verification workflows, support inbox, robust presence/typing/read receipts, and push notifications. The Android APK and other old native packages are legacy; the Android source project is not present in this repository, so those binaries have not been rebuilt.
 
-## Безопасность
+## Data migration note
 
-Все таблицы `arsegramm_*` имеют включённый RLS; роли `anon` и `authenticated` не имеют прямых прав на эти таблицы. Доступ к данным выполняется только Edge Function с секретным ключом. Существующие таблицы Telegram-бота не изменялись.
+The connected Supabase database currently contains the `ezovsk1y` account. Other local JSON/SQLite data is not present in this repository or in the connected Supabase project. The legacy `scripts/export-supabase.js` can export a local installation, but importing that private export requires access to the original machine's data directory. No password or session secrets should be pasted into chat or committed to Git.
