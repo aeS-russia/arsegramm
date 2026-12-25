@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
+  <base href="/arsegramm/">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#3390ec">
+  <meta name="theme-color" content="#2864d7">
   <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
   <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="app.css?v=6.2.3">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
@@ -25,13 +26,13 @@
         <div class="auth-hero-badge">
           <img src="storage/icons/arsegramm-logo.png" alt="Arsegramm" width="72" height="72">
         </div>
-        <span class="auth-kicker">Мессенджер нового поколения</span>
-        <h2>Общение. Подарки.<br><span>ArseCoin.</span></h2>
-        <p>Личные чаты, файлы, подарки и внутренняя валюта — в одном приложении для компьютера, браузера и Android.</p>
+        <span class="auth-kicker">Личное пространство для общения</span>
+        <h2>Ближе к людям.<br><span>Ближе к важному.</span></h2>
+        <p>Arsegramm объединяет переписки, людей и ваши цифровые вещи в одном спокойном и быстром пространстве.</p>
         <ul class="auth-points">
-          <li><i></i>Сообщения, файлы и уведомления в реальном времени</li>
-          <li><i></i>Коллекционные подарки: лимитированные тиражи, улучшения и обмен на AC</li>
-          <li><i></i>Ежедневный бонус +50 ArseCoin и секретный спецкод в кошельке</li>
+          <li><i></i>Личные диалоги и избранное — без лишнего шума</li>
+          <li><i></i>Профили с постоянным восьмизначным ID и персональной ссылкой</li>
+          <li><i></i>ArseCoin, подарки и Premium внутри одного приложения</li>
         </ul>
       </section>
 
@@ -66,11 +67,11 @@
           <div class="field-row">
             <label class="field">
               <span>Пароль</span>
-              <input id="regPassword" type="password" maxlength="100" placeholder="Минимум 6 символов" minlength="6" autocomplete="new-password" required>
+              <input id="regPassword" type="password" maxlength="100" placeholder="Не менее 8 символов" minlength="8" autocomplete="new-password" required>
             </label>
             <label class="field">
               <span>Повторите пароль</span>
-              <input id="regPasswordRepeat" type="password" maxlength="100" placeholder="Ещё раз" minlength="6" autocomplete="new-password" required>
+              <input id="regPasswordRepeat" type="password" maxlength="100" placeholder="Повторите пароль" minlength="8" autocomplete="new-password" required>
             </label>
           </div>
           <label class="field">
@@ -104,10 +105,7 @@
 
         <div id="authError" class="auth-error" hidden></div>
 
-        <div class="auth-server">
-          <span>Сервер: <b id="authServerLabel">—</b></span>
-          <button type="button" id="authChangeServerBtn" class="link-btn">Изменить</button>
-        </div>
+        <div class="auth-footer"><span>Arsegramm Cloud <i></i> Защищённое подключение</span></div>
       </div>
     </div>
   </div>
@@ -158,16 +156,19 @@
         <button class="nav-btn admin-btn" id="navAdmin" title="Админ-панель" aria-label="Админ-панель" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </button>
-        <button class="nav-btn" id="navServer" title="Сервер" aria-label="Сервер">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-        </button>
-        <button class="nav-btn" id="navSettings" title="Настройки" aria-label="Настройки">
+<button class="nav-btn" id="navSettings" title="Настройки" aria-label="Настройки">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         </button>
         <button class="nav-btn nav-profile" id="navProfile" title="Профиль" aria-label="Профиль">
           <span id="navProfileAvatar" class="avatar tiny"></span>
         </button>
       </nav>
+
+      <section class="mobile-home-card" id="mobileHomeCard">
+        <div class="mobile-home-intro"><span class="home-eyebrow">ВАШ ARSEGRAMM</span><b>Привет, <span id="mobileHomeName">друг</span></b><small>Ваше пространство для общения.</small></div>
+        <div class="mobile-home-id"><span>ВАШ ID</span><code id="mobileHomeId">00000000</code><button type="button" id="mobileHomeCopy">Ссылка ↗</button></div>
+        <div class="mobile-home-actions"><button type="button" id="mobileHomeProfile">Профиль</button><button type="button" id="mobileHomeWallet">ArseCoin</button><button type="button" id="mobileHomePeople">Найти людей</button></div>
+      </section>
 
       <div id="searchResults" class="search-results" hidden></div>
       <div id="chatsList" class="chats-list"></div>
@@ -184,15 +185,16 @@
 
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
-      <div id="chatEmpty" class="chat-empty">
-        <div class="empty-logo">
-          <img src="storage/icons/arsegramm-app.svg" alt="Arsegramm" width="112" height="112">
-        </div>
-        <h2>Arsegramm</h2>
-        <p>Выберите чат слева или начните новый разговор</p>
-        <div class="empty-chips">
-          <span>Сообщения</span><span>Файлы</span><span>Подарки</span><span>ArseCoin</span>
-        </div>
+      <div id="chatEmpty" class="home-screen">
+        <div class="home-topline"><span class="home-eyebrow">ВАШЕ ПРОСТРАНСТВО</span><span class="home-cloud"><i></i> ARSEGRAMM CLOUD</span></div>
+        <section class="home-hero-panel">
+          <div class="home-hero-copy"><span class="home-kicker">Добро пожаловать</span><h2>Общение без лишнего.</h2><p>Все важные разговоры, люди и моменты — в одном месте.</p><div class="home-actions"><button type="button" class="btn primary" id="homeFindPeople">Найти собеседника <span>↗</span></button><button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button></div></div>
+          <div class="home-hero-art" aria-hidden="true"><div class="home-orbit orbit-one"></div><div class="home-orbit orbit-two"></div><div class="home-orbit orbit-three"></div><div class="home-orbit-core"><img src="storage/icons/arsegramm-app.svg" alt=""></div><span class="home-art-dot dot-one"></span><span class="home-art-dot dot-two"></span><span class="home-art-dot dot-three"></span></div>
+        </section>
+        <div class="home-section-head"><div><span class="home-eyebrow">БЫСТРЫЙ ДОСТУП</span><h3>Всё под рукой</h3></div><span class="home-section-note">Ваши инструменты</span></div>
+        <div class="home-feature-grid"><button type="button" class="home-feature" id="homeFeatureContacts"><span class="home-feature-icon">↗</span><b>Люди</b><small>Найдите знакомых и начните диалог</small></button><button type="button" class="home-feature" id="homeFeatureFavorites"><span class="home-feature-icon">✳</span><b>Избранное</b><small>Заметки, ссылки и файлы для себя</small></button><button type="button" class="home-feature" id="homeWallet"><span class="home-feature-icon">◈</span><b>ArseCoin</b><small>Баланс, бонусы и подарки</small></button></div>
+        <section class="home-profile-strip"><div class="home-profile-mark">ID</div><div class="home-profile-copy"><b id="homeProfileName">Ваш профиль</b><span>Ваш постоянный номер Arsegramm</span></div><code id="homeProfileId">00000000</code><button type="button" id="homeCopyProfile" aria-label="Скопировать ссылку на профиль">Ссылка ↗</button></section>
+        <div class="home-bottom-note">Личные сообщения остаются личными. Публичный профиль — только то, чем вы решили поделиться.</div>
       </div>
 
       <section id="chatView" class="chat-view" hidden>
@@ -275,6 +277,8 @@
     </main>
   </div>
 
+  <div id="publicProfileScreen" class="public-profile-screen" hidden></div>
+
   <!-- ============ SHEET OVERLAY (sections) ============ -->
   <div id="sheetOverlay" class="overlay sheet-overlay" hidden>
     <div class="overlay-backdrop" data-close-sheet></div>
@@ -326,7 +330,7 @@
   <input type="file" id="avatarInput" accept="image/*" hidden>
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
-  <script src="app/config.js"></script>
-  <script src="app.js"></script>
+  <script src="app/config.js?v=6.2.3"></script>
+  <script src="app.js?v=6.2.3"></script>
 </body>
 </html>
