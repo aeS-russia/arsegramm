@@ -14,8 +14,8 @@
     "browser"
   ],
   "orientation": "any",
-  "background_color": "#111418",
-  "theme_color": "#111418",
+  "background_color": "#f4f4f5",
+  "theme_color": "#f4f4f5",
   "categories": [
     "social",
     "communication"
