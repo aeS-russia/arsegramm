@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#2864d7">
   <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
   <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=6.2.4">
+  <link rel="stylesheet" href="app.css?v=6.2.5">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
@@ -156,7 +156,8 @@
         <button class="nav-btn admin-btn" id="navAdmin" title="Админ-панель" aria-label="Админ-панель" hidden>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
         </button>
-<button class="nav-btn" id="navSettings" title="Настройки" aria-label="Настройки">
+<button class="nav-btn" id="navChannels" title="Каналы" aria-label="Каналы"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></button>
+        <button class="nav-btn" id="navSettings" title="Настройки" aria-label="Настройки">
           <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
         </button>
         <button class="nav-btn nav-profile" id="navProfile" title="Профиль" aria-label="Профиль">
@@ -185,18 +186,7 @@
 
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
-      <div id="chatEmpty" class="home-screen">
-        <div class="home-topline"><span class="home-eyebrow">ВАШЕ ПРОСТРАНСТВО</span><span class="home-cloud"><i></i> ARSEGRAMM CLOUD</span></div>
-        <section class="home-hero-panel">
-          <div class="home-hero-copy"><span class="home-kicker">Добро пожаловать</span><h2>Общение без лишнего.</h2><p>Все важные разговоры, люди и моменты — в одном месте.</p><div class="home-actions"><button type="button" class="btn primary" id="homeFindPeople">Найти собеседника <span>↗</span></button><button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button></div></div>
-          <div class="home-hero-art" aria-hidden="true"><div class="home-orbit orbit-one"></div><div class="home-orbit orbit-two"></div><div class="home-orbit orbit-three"></div><div class="home-orbit-core"><img src="storage/icons/arsegramm-app.svg" alt=""></div><span class="home-art-dot dot-one"></span><span class="home-art-dot dot-two"></span><span class="home-art-dot dot-three"></span></div>
-        </section>
-        <div class="home-section-head"><div><span class="home-eyebrow">БЫСТРЫЙ ДОСТУП</span><h3>Всё под рукой</h3></div><span class="home-section-note">Ваши инструменты</span></div>
-        <div class="home-feature-grid"><button type="button" class="home-feature" id="homeFeatureContacts"><span class="home-feature-icon">↗</span><b>Люди</b><small>Найдите знакомых и начните диалог</small></button><button type="button" class="home-feature" id="homeFeatureFavorites"><span class="home-feature-icon">✳</span><b>Избранное</b><small>Заметки, ссылки и файлы для себя</small></button><button type="button" class="home-feature" id="homeWallet"><span class="home-feature-icon">◈</span><b>ArseCoin</b><small>Баланс, бонусы и подарки</small></button></div>
-        <section class="home-profile-strip"><div class="home-profile-mark">ID</div><div class="home-profile-copy"><b id="homeProfileName">Ваш профиль</b><span>Ваш постоянный номер Arsegramm</span></div><code id="homeProfileId">00000000</code><button type="button" id="homeCopyProfile" aria-label="Скопировать ссылку на профиль">Ссылка ↗</button></section>
-        <div class="home-bottom-note">Личные сообщения остаются личными. Публичный профиль — только то, чем вы решили поделиться.</div>
-      </div>
-
+      <div id="chatEmpty" class="home-screen arse-home"><div class="home-topline"><span class="home-eyebrow">ВАШЕ ПРОСТРАНСТВО</span><span class="home-cloud"><i></i> ARSEGRAMM CLOUD</span></div><section class="home-hero-panel arse-hero"><div class="home-hero-copy"><span class="home-kicker">Ваш мессенджер</span><h2>Всё важное —<br>в одном месте.</h2><p>Общайтесь, публикуйте новости, делитесь файлами и управляйте приватностью. Без лишнего шума.</p><div class="home-actions"><button type="button" class="btn primary" id="homeFindPeople">Начать общение <span>↗</span></button><button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button></div></div><div class="arse-hero-art"><div class="arse-art-card card-one"><span>✦</span><b>Личные чаты</b><small>Ваши разговоры</small></div><div class="arse-art-card card-two"><span>◉</span><b>Каналы</b><small>Новости и публикации</small></div><div class="arse-art-orb"></div></div></section><div class="home-section-head"><div><span class="home-eyebrow">РАЗДЕЛЫ</span><h3>Быстрый доступ</h3></div><span class="home-section-note">Arsegramm</span></div><div class="home-feature-grid arse-features"><button type="button" class="home-feature" id="homeFeatureContacts"><span class="home-feature-icon">↗</span><b>Контакты</b><small>Люди, с которыми вы общаетесь</small></button><button type="button" class="home-feature" id="homeFeatureFavorites"><span class="home-feature-icon">✳</span><b>Избранное</b><small>Личные заметки и файлы</small></button><button type="button" class="home-feature" id="homeWallet"><span class="home-feature-icon">◈</span><b>ArseCoin</b><small>Баланс, бонусы и подарки</small></button><button type="button" class="home-feature" id="homeChannels" onclick="document.getElementById('navChannels').click()"><span class="home-feature-icon">▤</span><b>Каналы</b><small>Создавайте свои сообщества</small></button></div><section class="home-profile-strip"><div class="home-profile-mark">ID</div><div class="home-profile-copy"><b id="homeProfileName">Ваш профиль</b><span>Ваш постоянный номер Arsegramm</span></div><code id="homeProfileId">00000000</code><button type="button" id="homeCopyProfile" aria-label="Скопировать ссылку на профиль">Ссылка ↗</button></section><div class="home-bottom-note">Вы управляете тем, что видят другие пользователи. Настройки приватности доступны в разделе «Настройки».</div></div>
       <section id="chatView" class="chat-view" hidden>
         <header class="chat-header" id="chatHeader">
           <button id="backBtn" class="icon-btn back-btn" title="Назад" aria-label="Назад">
@@ -330,7 +320,7 @@
   <input type="file" id="avatarInput" accept="image/*" hidden>
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
-  <script src="app/config.js?v=6.2.4"></script>
-  <script src="app.js?v=6.2.4"></script>
+  <script src="app/config.js?v=6.2.5"></script>
+  <script src="app.js?v=6.2.5"></script>
 </body>
 </html>
