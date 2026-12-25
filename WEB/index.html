@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#2864d7">
+  <meta name="theme-color" content="#FFD43B">
   <meta name="description" content="Fungram — место для общения.">
-  <title>Fungram — регистрация</title>
-  <link rel="stylesheet" href="app.css?v=7.3.0">
+  <title>Fungram</title>
+  <link rel="stylesheet" href="app.css?v=7.4.0">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Arsegramm">
+  <meta name="apple-mobile-web-app-title" content="Fungram">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
@@ -103,9 +103,9 @@
       <header class="side-head">
         <div class="brand">
           <span class="logo-badge">
-            <img src="storage/icons/arsegramm-logo.png" alt="" width="30" height="30">
+            <img src="storage/icons/fungram-logo.svg" alt="Fungram" width="30" height="30">
           </span>
-          <span class="brand-name">Arsegramm</span>
+          <span class="brand-name">Fungram</span>
           <span id="totalUnread" class="total-unread" hidden></span>
           <span id="connPill" class="conn-pill connecting"><i id="connDot"></i><span id="connText">Подключение…</span></span>
         </div>
@@ -172,38 +172,10 @@
 
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
-      <div id="chatEmpty" class="home-screen arse-home">
-        <header class="home-clean-header">
-          <div>
-            <span class="home-eyebrow">ARSEGRAMM</span>
-            <h1>Главная</h1>
-            <p>Ваши чаты, контакты и каналы — в одном месте.</p>
-          </div>
-          <button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button>
-        </header>
-        <section class="home-clean-welcome">
-          <div class="home-clean-welcome-copy">
-            <span class="home-clean-label">ЛИЧНОЕ ПРОСТРАНСТВО</span>
-            <h2>Рады видеть вас.</h2>
-            <p>Выберите диалог слева или начните новое общение.</p>
-            <button type="button" class="btn primary" id="homeFindPeople">Найти собеседника</button>
-          </div>
-          <div class="home-clean-account">
-            <span>ВАШ ID</span>
-            <strong id="homeProfileId">00000000</strong>
-            <button type="button" id="homeCopyProfile">Скопировать ссылку</button>
-          </div>
-        </section>
-        <section class="home-clean-section">
-          <div class="home-clean-section-head"><h3>Разделы</h3><span>Быстрый доступ</span></div>
-          <div class="home-clean-links">
-            <button type="button" id="homeFeatureContacts"><span class="home-clean-link-icon">⌕</span><span><b>Контакты</b><small>Ваш список людей</small></span><i>→</i></button>
-            <button type="button" id="homeFeatureFavorites"><span class="home-clean-link-icon">☆</span><span><b>Избранное</b><small>Сохранённые сообщения</small></span><i>→</i></button>
-            <button type="button" id="homeWallet"><span class="home-clean-link-icon">◈</span><span><b>ArseCoin</b><small>Баланс и подарки</small></span><i>→</i></button>
-            <button type="button" id="homeChannels" onclick="document.getElementById('navChannels').click()"><span class="home-clean-link-icon">▤</span><span><b>Каналы</b><small>Публикации и подписки</small></span><i>→</i></button>
-          </div>
-        </section>
-        <p class="home-clean-foot">Настройки приватности и управления аккаунтом находятся в разделе «Настройки».</p>
+      <div id="chatEmpty" class="home-screen arse-home fun-empty-state">
+        <img src="storage/icons/fungram-logo.svg" alt="Fungram" width="104" height="104">
+        <h1>Выберите диалог</h1>
+        <p>Ваши сообщения появятся здесь.</p>
       </div>
       <section id="chatView" class="chat-view" hidden>
         <header class="chat-header" id="chatHeader">
@@ -341,6 +313,6 @@
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
   <script src="app/config.js?v=7.3.0"></script>
-  <script src="app.js?v=7.3.0"></script>
+  <script src="app.js?v=7.4.0"></script>
 </body>
 </html>
