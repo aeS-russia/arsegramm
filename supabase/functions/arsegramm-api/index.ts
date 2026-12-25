@@ -22,7 +22,7 @@ function clean(v: unknown, max = 200) {
   return String(v ?? "").trim().slice(0, max);
 }
 function lower(v: unknown) { return clean(v, 32).toLowerCase(); }
-function bytesToHex(b: ArrayBuffer) {
+function bytesToHex(b: ArrayBufferLike) {
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
 async function sha256(v: string) {
@@ -280,7 +280,7 @@ async function handleSocket(req: Request) {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (!PROJECT_URL || !DB_KEY) return json({ error: "Arsegramm Cloud не настроен" }, 503);
-  if (PUBLIC_KEY && req.headers.get("apikey") !== PUBLIC_KEY) return json({ error: "Invalid API key" }, 401);
+  if (PUBLIC_KEY && (req.headers.get("apikey") || new URL(req.url).searchParams.get("apikey")) !== PUBLIC_KEY) return json({ error: "Invalid API key" }, 401);
   const url = new URL(req.url);
   const marker = "/arsegramm-api";
   const at = url.pathname.indexOf(marker);
