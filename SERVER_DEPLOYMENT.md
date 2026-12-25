@@ -1,26 +1,13 @@
-# Arsegramm Cloud
+# Arsegramm Cloud deployment
 
-Arsegramm no longer requires a separately deployed Node.js server for the web client.
+The active application is hosted as a static web/PWA client on GitHub Pages and uses Supabase Edge Functions + PostgreSQL. There is no user-configurable server URL and no local Node.js server requirement.
 
-## Production setup
+- App: https://aeS-russia.github.io/arsegramm/
+- Frontend source: `WEB/`
+- Supabase project: `ghmghatetbhqavybgemp` (Frankfurt)
+- Edge Function: `arsegramm-api`
+- Public client configuration: `WEB/app/config.js`
 
-- Frontend: GitHub Pages, published from `WEB/` by GitHub Actions.
-- Backend and database: Supabase project `ghmghatetbhqavybgemp` (Frankfurt, Free plan).
-- Edge Function: `arsegramm-api`.
-- API endpoint: `https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api`.
+GitHub Actions deploys `WEB/` on pushes to `main`. Supabase Edge Function secrets are managed in Supabase and must never be copied into the browser bundle.
 
-The endpoint and publishable key are configured in `WEB/app/config.js`. The client connects automatically; there is no server address field or manual server selection.
-
-## Secrets
-
-The Supabase secret/service-role key must remain in Supabase Function secrets. Never put it in `WEB/app/config.js`, GitHub, or any client build. The publishable key in the web configuration is designed for public clients; database tables remain protected by RLS and have no direct grants to browser roles.
-
-## Deploying changes
-
-Push changes to `main`. The GitHub Actions workflow publishes the `WEB/` directory to GitHub Pages. Edge Function changes are deployed to Supabase separately.
-
-## Migration status
-
-Core authentication, profiles, settings, user lookup, personal text messages, message history and basic WebSocket delivery are connected. File uploads, groups, gifts, ArseCoin transfers, Premium, moderation/admin and several realtime features are still being ported. See `SUPABASE_MIGRATION.md` for the detailed status.
-
-The old Node.js backend files are retained as legacy source for reference; they are not the web client's active database.
+The legacy Node server source remains in `scripts/server.js` for reference/export only and is disabled by default. Use `npm start` or `START.bat` to open the hosted app; neither starts a local backend.
