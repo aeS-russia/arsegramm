@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "6.2.2";
+const VERSION = "6.2.4";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
