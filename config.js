@@ -1,15 +1,4 @@
-/* =========================================================
-   Arsegramm — конфигурация сайта
-   ---------------------------------------------------------
-   window.ARSEGRAMM_SERVER_URL — публичный адрес вашего сервера
-   Arsegramm без завершающего слэша.
-
-   • Если сайт открывается с самого сервера Arsegramm
-     (http://localhost:8080/site/ или https://ваш-домен/site/),
-     оставьте пустую строку — адрес определится автоматически.
-
-   • Если сайт развёрнут отдельно (например, Cloudflare Pages),
-     укажите адрес сервера, например:
-     window.ARSEGRAMM_SERVER_URL = 'https://arsegramm-server.onrender.com';
-   ========================================================= */
-window.ARSEGRAMM_SERVER_URL = '';
+/* Arsegramm Cloud — единая облачная конфигурация. Локального сервера нет. */
+window.ARSEGRAMM_SUPABASE_URL = "https://ghmghatetbhqavybgemp.supabase.co";
+window.ARSEGRAMM_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NFrdgXX2VVehqkyt5Z0ffw_AknRU7sj";
+window.ARSEGRAMM_PWA = true;
