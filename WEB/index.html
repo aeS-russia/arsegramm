@@ -86,10 +86,10 @@
             <input id="loginPassword" type="password" maxlength="100" placeholder="Пароль" autocomplete="current-password" required>
           </label>
           <button type="submit" class="btn primary block auth-submit fun-register-submit" id="loginSubmit">Войти <span aria-hidden="true">→</span></button>
-          <p class="fun-auth-switch">Ещё нет аккаунта? <button type="button" data-auth-tab="register">Зарегистрироваться</button></p>
+          <p class="fun-auth-switch">Ещё нет аккаунта? <button type="button" class="auth-tab" data-auth-tab="register">Зарегистрироваться</button></p>
         </form>
 
-        <p class="fun-auth-switch" id="registerSwitch">Уже есть аккаунт? <button type="button" data-auth-tab="login">Войти</button></p>
+        <p class="fun-auth-switch" id="registerSwitch">Уже есть аккаунт? <button type="button" class="auth-tab" data-auth-tab="login">Войти</button></p>
         <div id="authError" class="auth-error" hidden></div>
         <div class="auth-footer fun-auth-footer"><span>Fungram · Регистрация</span><span>Ваши данные защищены</span></div>
       </section>
