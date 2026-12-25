@@ -217,3 +217,44 @@
  .chats-list{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 }
 @media(max-width:420px){.mobile-home-card{margin:8px 10px 10px;padding:13px}.mobile-home-intro b{font-size:18px}}
+
+
+/* Conversation surfaces and navigation — unified Arsegramm 6 language */
+.chat-header{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important}
+.chat-header:before{display:none!important}
+.chat-peer,.chat-peer:hover{color:var(--text)!important}
+.chat-peer .chat-name{color:var(--text)!important;font-weight:750!important;letter-spacing:-.02em}
+.chat-status,.chat-status.online{color:var(--text-2)!important}
+.chat-header .icon-btn,.chat-header .back-btn{color:var(--text-2)!important}
+.chat-header .icon-btn:hover{color:var(--accent)!important;background:var(--accent-soft)!important}
+.chat-header-actions .gift-btn{background:var(--accent-soft)!important;color:var(--accent)!important}
+.chat-header .avatar{box-shadow:0 0 0 2px var(--border)!important}
+.messages-area{background-color:var(--chat-bg)!important;background-image:none!important;gap:4px!important}
+.msg .bubble{border:1px solid color-mix(in srgb,var(--border) 72%,transparent)!important;box-shadow:0 2px 7px rgba(20,35,55,.035)!important;border-radius:14px!important;padding:9px 12px 8px!important}
+.msg.in .bubble{background:var(--panel)!important}
+.msg.out .bubble{background:var(--active)!important;color:var(--text)!important;border-color:color-mix(in srgb,var(--accent) 15%,var(--border))!important}
+.msg .bubble:after{display:none!important}
+.composer{padding:10px 18px 16px!important;background:var(--bg)!important}
+.composer-box{border-radius:15px!important;border:1px solid var(--border)!important;box-shadow:0 4px 16px rgba(20,35,55,.045)!important;padding:5px!important}
+.composer-box:focus-within{border-color:var(--accent)!important;box-shadow:0 0 0 3px var(--accent-soft)!important}
+.composer-box .send-btn{border-radius:11px!important;box-shadow:none!important}
+.chat-item{border:1px solid transparent!important;border-radius:11px!important}
+.chat-item.active{background:var(--active)!important;border-color:color-mix(in srgb,var(--accent) 13%,var(--border))!important}
+.chat-item:hover{background:var(--hover)!important}
+.me-bar{padding:11px 14px!important}
+.sheet,.modal-card{border-color:var(--border)!important;box-shadow:var(--shadow)!important}
+.sheet{border-radius:18px 0 0 18px!important}
+.modal-card{border-radius:17px!important}
+.panel-header{padding:17px 19px!important}
+.panel-header h2{letter-spacing:-.04em!important}
+.s-card{border-radius:12px!important}
+.btn.secondary{border-color:var(--border)!important;border-radius:9px!important}
+.btn.danger{border-radius:9px!important}
+@media(max-width:860px){
+ .chat-header{background:var(--panel)!important}
+ .messages-area{padding:12px 10px calc(8px + env(safe-area-inset-bottom))!important}
+ .composer{padding:7px 9px calc(9px + env(safe-area-inset-bottom))!important}
+ .composer-box{border-radius:14px!important}
+ .sheet{border-radius:18px 18px 0 0!important}
+ .modal-card{border-radius:18px 18px 0 0!important}
+}
