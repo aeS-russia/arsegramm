@@ -399,3 +399,64 @@
  .fun-auth-card{box-shadow:6px 6px 0 #171811!important}
 }
 @media(prefers-reduced-motion:reduce){.fun-brand-mark,.fun-register-submit{transition:none!important;transform:none!important}}
+
+
+/* Fungram 7.4 — signature two-panel messenger layout */
+:root{--fun-yellow:#ffd43b;--fun-gold:#b99d3c;--fun-ink:#171717;--fun-paper:#fffdf4}
+html,body{background:#171717!important;color:var(--fun-ink)}
+.app{background:#171717!important;gap:0;padding:10px;height:100dvh}
+.sidebar{width:27%;min-width:280px;max-width:360px;background:var(--fun-gold)!important;color:#fff;border:0!important;border-right:1px solid #ffffff70!important}
+.side-head{padding:16px 15px 12px}
+.side-head:before{display:none}
+.brand-name{color:#fff!important;font-size:21px;letter-spacing:-.6px}
+.logo-badge{background:transparent!important;border:0!important;box-shadow:none!important;padding:0}
+.logo-badge img{width:34px;height:34px;object-fit:contain}
+.conn-pill{background:#ffffff2b!important;color:#fff!important}
+.search-row{padding:8px 12px 12px}
+.search-wrap input{height:42px;background:#ffffffd9!important;border:0!important;border-radius:3px!important;color:#222!important}
+.search-wrap input::placeholder{color:#74652e}
+.search-ico{color:#75652e}
+.nav-row{border-color:#ffffff55!important;padding:4px 9px 10px;gap:4px}
+.nav-btn{color:#fff!important;border-radius:3px!important}
+.nav-btn:hover,.nav-btn.active{background:#ffffff35!important;color:#fff!important}
+.chats-list{padding:8px 8px 12px}
+.chat-item{border-radius:3px!important;padding:9px 8px;gap:10px;color:#fff!important}
+.chat-item:hover{background:#ffffff25!important}
+.chat-item.active{background:#ffffff3a!important;box-shadow:none!important}
+.chat-item.active .chat-name,.chat-item.active .chat-preview,.chat-item.active .chat-time{color:#fff!important}
+.chat-item .chat-name{font-size:16px;font-weight:750;color:#fff}
+.chat-item .chat-preview,.chat-item .chat-time{color:#fffdf0!important;opacity:.9}
+.chat-item .avatar{width:44px;height:44px;border:0!important;box-shadow:none!important;background:#e7e7e7!important;color:#777!important}
+.me-bar{background:#a88d31!important;border:0!important;color:#fff!important}
+.me-username{color:#fff9!important}
+.chat-area{background:var(--fun-yellow)!important;background-image:none!important;color:#fff!important;border:0;min-width:0}
+.chat-header{background:#f4ca31!important;color:#fff!important;border:0!important;backdrop-filter:none!important}
+.chat-header:before{display:none}
+.chat-header .chat-name,.chat-header .chat-status{color:#fff!important}
+.chat-header .icon-btn{color:#fff!important}
+.messages-area{padding:22px clamp(18px,4vw,64px) 16px;gap:12px;background:var(--fun-yellow)!important}
+.msg{margin:3px 0;align-items:flex-end}
+.msg .bubble{max-width:min(68%,620px);border-radius:7px!important;padding:10px 13px 8px;box-shadow:none!important}
+.msg.in .bubble{background:#b99d3c!important;color:#fff!important;border-bottom-left-radius:2px!important}
+.msg.out .bubble{background:#b99d3c!important;color:#fff!important;border-bottom-right-radius:2px!important}
+.msg .msg-meta,.msg.out .msg-meta{color:#fff!important}
+.msg .msg-reply{background:#ffffff26!important;border-left-color:#fff!important}
+.msg .msg-reply-name,.msg .msg-reply-text{color:#fff!important}
+.composer{padding:10px 18px 16px;background:var(--fun-yellow)!important}
+.composer-box{background:#fffdf4!important;border:1px solid #b99d3c!important;border-radius:5px!important;box-shadow:none!important}
+.composer-box textarea{color:#222!important}
+.composer-box textarea::placeholder{color:#8b805a!important}
+.composer-box .icon-btn{color:#79672a!important}
+.fun-empty-state{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;background:var(--fun-yellow)!important;color:#fff!important}
+.fun-empty-state img{width:104px;height:104px;object-fit:contain}
+.fun-empty-state h1{font-size:24px;margin:8px 0 0;color:#fff}
+.fun-empty-state p{margin:0;color:#fff9;font-size:14px}
+@media(max-width:860px){
+ .app{padding:0}
+ .sidebar{width:100%;max-width:none;min-width:0}
+ .side-head{background:var(--fun-gold)!important;color:#fff!important;padding-top:calc(14px + env(safe-area-inset-top))}
+ .side-head .brand-name{color:#fff!important}
+ .chat-area{background:var(--fun-yellow)!important}
+ .messages-area{padding:12px 10px calc(8px + env(safe-area-inset-bottom))}
+ .msg .bubble{max-width:84%}
+}
