@@ -1,10 +1,10 @@
-/* Arsegramm service worker (v8.0.0). Scope: ./ (repository subfolder safe). */
-const CACHE = 'fungram-pwa-v8.0.0';
+/* Arsegramm service worker (v8.1.0). Scope: ./ (repository subfolder safe). */
+const CACHE = 'fungram-pwa-v8.1.0';
 const PRECACHE = [
   "./",
   "./index.html",
   "./app.css",
-  "./monogram-inspired.css",
+  "./ayugram-desktop.css",
   "./app.js",
   "./app/config.js",
   "./manifest.json",
