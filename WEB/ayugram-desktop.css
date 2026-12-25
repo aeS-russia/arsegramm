@@ -192,3 +192,14 @@ html,body{background:var(--bg)!important;color:var(--text)!important}body{margin
 #chatArea .composer{padding:9px 15px 13px!important;background:var(--chat-bg)!important}#chatArea .composer-box{background:rgba(255,255,255,.2)!important;border:1px solid rgba(255,255,255,.34)!important;border-radius:3px!important;box-shadow:none!important}#chatArea .composer-box:focus-within{border-color:#fff!important;box-shadow:0 0 0 1px #fff!important}#chatArea .composer-box textarea{color:#fff!important}#chatArea .composer-box textarea::placeholder,#chatArea .composer-box .icon-btn{color:rgba(255,255,255,.85)!important}
 #sidebar button,#chatArea button{transition:background-color .12s ease,color .12s ease!important}#sidebar button:hover,#chatArea button:hover{transform:none!important}
 @media(max-width:860px){#app.app{width:100%!important;height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important}#sidebar.sidebar{width:100%!important;max-width:none!important;min-width:0!important;flex-basis:100%!important}#chatArea .messages-area{padding:10px 9px!important}#chatArea .msg .bubble{max-width:88%!important}#chatArea .composer{padding:8px 9px max(9px,env(safe-area-inset-bottom))!important}}
+
+/* 8.3.1 critical layout fix:
+   chatEmpty is a flex empty-state, but must never override the HTML hidden attribute.
+   Without this, it remains a second flex child alongside chatView and pushes the
+   conversation header/composer into the lower half of the viewport. */
+.fun-empty-state[hidden],#chatEmpty[hidden]{display:none!important}
+#chatArea.chat-area{display:flex!important;flex-direction:column!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#chatArea #chatEmpty:not([hidden]){flex:1 1 auto!important;min-height:0!important}
+#chatArea #chatView:not([hidden]){display:flex!important;flex:1 1 auto!important;min-height:0!important;flex-direction:column!important}
+#chatArea #messagesArea{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}
+#chatArea #composer{flex:0 0 auto!important}
