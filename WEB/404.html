@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#2864d7">
   <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
   <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=6.2.3">
+  <link rel="stylesheet" href="app.css?v=6.2.4">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
@@ -18,6 +18,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
+  <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Arsegramm</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
 
   <!-- ============ AUTH SCREEN ============ -->
   <div id="authScreen" class="auth-screen" hidden>
@@ -330,7 +331,7 @@
   <input type="file" id="avatarInput" accept="image/*" hidden>
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
-  <script src="app/config.js?v=6.2.3"></script>
-  <script src="app.js?v=6.2.3"></script>
+  <script src="app/config.js?v=6.2.4"></script>
+  <script src="app.js?v=6.2.4"></script>
 </body>
 </html>
