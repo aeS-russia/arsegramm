@@ -315,3 +315,57 @@
 .profile-edit input[type=range]{width:100%;accent-color:var(--accent)}
 .profile-banner-display{margin:0 0 16px}
 @media(max-width:600px){.profile-banner-preview,.profile-banner-display{border-radius:9px}}
+
+
+/* Fungram registration — first focused step of the rebrand */
+.fun-auth{background:#f4f7fc!important;background-image:none!important;color:#172033!important;padding:34px 28px!important}
+.fun-auth:before,.fun-auth:after{display:none!important}
+.fun-auth-shell{max-width:1120px!important;grid-template-columns:minmax(0,1fr) minmax(390px,470px)!important;gap:clamp(44px,8vw,112px)!important}
+.fun-auth-hero{max-width:500px!important;animation:none!important}
+.fun-brand-mark{width:76px;height:76px;display:grid;place-items:center;border-radius:23px;background:#2784f5;color:#fff;margin-bottom:24px;box-shadow:0 10px 26px rgba(39,132,245,.18)}
+.fun-wordmark{font-size:clamp(48px,6vw,68px);line-height:1;font-weight:850;letter-spacing:-3.8px;color:#15233a}
+.fun-wordmark span{color:#2784f5}
+.fun-tagline{margin:14px 0 36px!important;font-size:18px!important;color:#5d6e87!important;line-height:1.5!important}
+.fun-auth-points{gap:19px!important;max-width:440px!important}
+.fun-auth-points li{display:flex!important;align-items:center!important;gap:14px!important;padding:0!important;background:transparent!important;border:0!important;backdrop-filter:none!important;font-size:14px!important}
+.fun-auth-points li i{width:38px!important;height:38px!important;border-radius:11px!important;background:#e3efff!important;border:0!important;flex:0 0 38px}
+.fun-auth-points li b,.fun-auth-points li small{display:block}
+.fun-auth-points li b{font-size:14px;color:#172033;font-weight:700}
+.fun-auth-points li small{margin-top:3px;font-size:12.5px;color:#70809a}
+.fun-auth-card{max-width:470px!important;padding:34px 36px 25px!important;border:1px solid #e0e7f1!important;border-radius:22px!important;background:#fff!important;box-shadow:0 12px 38px rgba(31,54,86,.07)!important;animation:none!important}
+.fun-form-kicker{display:block;margin-bottom:11px;color:#2784f5;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.fun-auth-card .auth-logo{margin-bottom:24px}
+.fun-auth-card .auth-logo h1{font-size:30px;letter-spacing:-1.1px;color:#172033}
+.fun-auth-card .auth-logo p{margin-top:8px;font-size:14px;color:#748198}
+.fun-register-form .field{display:block;margin-bottom:16px}
+.fun-register-form .field>span,.fun-auth-card .field>span{display:block;margin-bottom:7px;color:#34445b;font-size:12px;font-weight:700}
+.fun-auth-card .field input{height:48px;padding:0 14px;border:1px solid #d8e0eb!important;border-radius:11px!important;background:#fff!important;color:#172033!important;font-size:14px}
+.fun-auth-card .field input::placeholder{color:#9aa6b7}
+.fun-auth-card .field input:focus{border-color:#2784f5!important;box-shadow:0 0 0 3px rgba(39,132,245,.11)!important}
+.fun-field-hint{display:block;margin-top:6px;color:#8a96a8;font-size:11px;line-height:1.4}
+.fun-register-submit{height:52px!important;margin-top:8px!important;border:0!important;border-radius:11px!important;background:#2784f5!important;color:#fff!important;font-size:14px!important;font-weight:750!important;box-shadow:none!important}
+.fun-register-submit span{margin-left:8px;font-size:18px}
+.fun-auth-switch{margin:18px 0 0;text-align:center;color:#6f7d91;font-size:13px}
+.fun-auth-switch button{border:0;background:none;color:#237ee9;font:inherit;font-weight:700;cursor:pointer;padding:3px}
+.fun-auth-card #registerSwitch[hidden]{display:none!important}
+.fun-auth-footer{justify-content:center!important;gap:8px!important;margin-top:22px!important;padding-top:15px!important;border-top:1px solid #edf0f5!important;color:#9aa5b4!important;font-size:11px!important}
+.fun-auth-footer span+span:before{content:"·";margin-right:8px;color:#c2cad5}
+.fun-auth-card .auth-error{margin-top:14px}
+@media(max-width:860px){
+ .fun-auth{align-items:flex-start!important;padding:24px 16px!important}
+ .fun-auth-shell{max-width:480px!important;grid-template-columns:1fr!important;gap:22px!important;margin:auto!important}
+ .fun-auth-hero{align-items:center!important;text-align:center!important}
+ .fun-brand-mark{width:58px;height:58px;border-radius:17px;margin-bottom:12px}
+ .fun-brand-mark svg{width:38px;height:38px}
+ .fun-wordmark{font-size:43px;letter-spacing:-2.5px}
+ .fun-tagline{margin:8px 0 0!important;font-size:14px!important}
+ .fun-auth-points{display:none!important}
+ .fun-auth-card{padding:25px 22px 20px!important}
+ .fun-auth-card .auth-logo h1{font-size:26px}
+}
+@media(max-width:420px){
+ .fun-auth{padding:16px 12px!important}
+ .fun-auth-shell{gap:16px!important}
+ .fun-auth-card{padding:22px 17px 18px!important;border-radius:17px!important}
+ .fun-register-form .field{margin-bottom:13px}
+}
