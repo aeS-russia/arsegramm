@@ -236,6 +236,63 @@ async function handleApi(req: Request, path: string, url: URL) {
     await saveUser(me, { settings });
     return json({ settings, user: publicUser(me) });
   }
+
+  if (path === "/api/channels" && method === "GET") {
+    const q=clean(url.searchParams.get("q")||"",80).toLowerCase();
+    const memberships=await db("arsegramm_channel_members","select=channel_id,member_role,joined_at&username_lower=eq."+encodeURIComponent(meLower)+"&order=joined_at.desc&limit=200");
+    const joinedIds=(memberships||[]).map((x:any)=>x.channel_id), roles=new Map((memberships||[]).map((x:any)=>[x.channel_id,x.member_role]));
+    let rows:any[]=[];
+    if(q.length>=2) rows=await db("arsegramm_channels","select=id,title,slug,owner_username_lower,description,is_public,invite_code,created_at&is_public=eq.true&order=created_at.desc&limit=100");
+    else if(joinedIds.length) rows=await db("arsegramm_channels","select=id,title,slug,owner_username_lower,description,is_public,invite_code,created_at&id=in.("+joinedIds.map(encodeURIComponent).join(",")+")&order=created_at.desc&limit=200");
+    return json({channels:(rows||[]).filter((c:any)=>!q||String(c.title).toLowerCase().includes(q)||String(c.slug).toLowerCase().includes(q)).map((c:any)=>({id:c.id,title:c.title,slug:c.slug,description:c.description,isPublic:c.is_public,owner:c.owner_username_lower,createdAt:c.created_at,subscribed:joinedIds.includes(c.id),memberRole:roles.get(c.id)||"",inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(c.invite_code)}))});
+  }
+  if (path === "/api/channels" && method === "POST") {
+    const b=await req.json(),action=clean(b.action,20);
+    if(action==="create"){
+      const title=clean(b.title,60),description=clean(b.description,300);
+      if(title.length<2)return json({error:"Название канала должно содержать минимум 2 символа"},400);
+      const slug=lower(title).replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"channel";
+      const id=crypto.randomUUID(),inviteCode=randomToken().slice(0,18),now=Date.now(),isPublic=b.isPublic!==false;
+      await db("arsegramm_channels","", "POST",{id,title,slug,owner_username_lower:meLower,description,is_public:isPublic,invite_code:inviteCode,created_at:now},"return=minimal");
+      await db("arsegramm_channel_members","", "POST",{channel_id:id,username_lower:meLower,member_role:"owner",joined_at:now},"return=minimal");
+      return json({ok:true,channel:{id,title,slug,description,isPublic,owner:meLower,subscribed:true,memberRole:"owner",inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(inviteCode)}});
+    }
+    if(action==="join"||action==="leave"){
+      const id=clean(b.id,80),rows=await db("arsegramm_channels","select=id,is_public,invite_code&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=rows?.[0];
+      if(!channel)return json({error:"Канал не найден"},404);
+      if(action==="leave"){await db("arsegramm_channel_members","channel_id=eq."+encodeURIComponent(id)+"&username_lower=eq."+encodeURIComponent(meLower),"DELETE");return json({ok:true,subscribed:false})}
+      if(!channel.is_public&&clean(b.inviteCode,80)!==channel.invite_code)return json({error:"Для вступления нужна пригласительная ссылка"},403);
+      await db("arsegramm_channel_members","", "POST",{channel_id:id,username_lower:meLower,member_role:"subscriber",joined_at:Date.now()},"resolution=ignore-duplicates,return=minimal");
+      return json({ok:true,subscribed:true});
+    }
+    return json({error:"Неизвестное действие"},400);
+  }
+  if(path.startsWith("/api/channel-invites/")&&method==="POST"){
+    const code=clean(decodeURIComponent(path.slice("/api/channel-invites/".length)),80);
+    const found=await db("arsegramm_channels","select=id,title,slug,description,is_public,invite_code,owner_username_lower&invite_code=eq."+encodeURIComponent(code)+"&limit=1"),channel=found?.[0];
+    if(!channel)return json({error:"Пригласительная ссылка недействительна"},404);
+    await db("arsegramm_channel_members","", "POST",{channel_id:channel.id,username_lower:meLower,member_role:"subscriber",joined_at:Date.now()},"resolution=ignore-duplicates,return=minimal");
+    return json({ok:true,channel:{id:channel.id,title:channel.title,slug:channel.slug,description:channel.description,isPublic:channel.is_public,owner:channel.owner_username_lower,subscribed:true,memberRole:meLower===channel.owner_username_lower?"owner":"subscriber"}});
+  }
+  if(path.startsWith("/api/channels/")&&path.endsWith("/posts")){
+    const id=decodeURIComponent(path.slice("/api/channels/".length,-"/posts".length));
+    const found=await db("arsegramm_channels","select=id,title,slug,owner_username_lower,description,is_public,invite_code&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=found?.[0];
+    if(!channel)return json({error:"Канал не найден"},404);
+    const memberships=await db("arsegramm_channel_members","select=member_role&channel_id=eq."+encodeURIComponent(id)+"&username_lower=eq."+encodeURIComponent(meLower)+"&limit=1"),membership=memberships?.[0];
+    if(!membership)return json({error:"Сначала подпишитесь на канал"},403);
+    if(method==="GET"){
+      const rows=await db("arsegramm_channel_posts","select=id,payload,created_at&channel_id=eq."+encodeURIComponent(id)+"&order=created_at.asc&limit=300");
+      return json({channel:{id:channel.id,title:channel.title,slug:channel.slug,description:channel.description,isPublic:channel.is_public,owner:channel.owner_username_lower,memberRole:membership.member_role,inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(channel.invite_code)},posts:(rows||[]).map((x:any)=>x.payload)});
+    }
+    if(method==="POST"){
+      if(!["owner","admin","editor"].includes(membership.member_role))return json({error:"Публиковать сообщения могут только владелец и редакторы"},403);
+      const b=await req.json(),content=clean(b.content,4000);if(!content)return json({error:"Пост не может быть пустым"},400);
+      const post={id:crypto.randomUUID(),channelId:id,from:meName,fromName:me.user_data?.fullName||meName,content,time:Date.now(),type:"text"};
+      await db("arsegramm_channel_posts","", "POST",{id:post.id,channel_id:id,sender_username_lower:meLower,payload:post,created_at:post.time},"return=minimal");
+      return json({ok:true,post});
+    }
+  }
+
   if (path === "/api/users" && method === "GET") {
     const q = lower(url.searchParams.get("q") || "");
     if (q.length < 3) return json({ users: [], searchRequired: true, message: "Введите минимум 3 символа для поиска" });
