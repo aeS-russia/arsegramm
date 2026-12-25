@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "6.2.4";
+const VERSION = "7.0.0";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -22,6 +22,26 @@ function clean(v: unknown, max = 200) {
   return String(v ?? "").trim().slice(0, max);
 }
 function lower(v: unknown) { return clean(v, 32).toLowerCase(); }
+function detectImage(bytes: Uint8Array) {
+  const starts=(a:number[])=>a.every((v,i)=>bytes[i]===v);
+  if(starts([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))return {mime:"image/png",ext:"png"};
+  if(starts([0xff,0xd8,0xff]))return {mime:"image/jpeg",ext:"jpg"};
+  if(starts([0x47,0x49,0x46,0x38,0x37,0x61])||starts([0x47,0x49,0x46,0x38,0x39,0x61]))return {mime:"image/gif",ext:"gif"};
+  if(starts([0x42,0x4d]))return {mime:"image/bmp",ext:"bmp"};
+  if(starts([0x00,0x00,0x01,0x00]))return {mime:"image/x-icon",ext:"ico"};
+  if(bytes.length>12&&String.fromCharCode(...bytes.slice(0,4))==="RIFF"&&String.fromCharCode(...bytes.slice(8,12))==="WEBP")return {mime:"image/webp",ext:"webp"};
+  if(bytes.length>12&&String.fromCharCode(...bytes.slice(4,8))==="ftyp"){
+    const brand=String.fromCharCode(...bytes.slice(8,12));
+    if(["avif","avis"].includes(brand))return {mime:"image/avif",ext:"avif"};
+    if(["heic","heix","hevc","hevx","mif1","msf1"].includes(brand))return {mime:"image/heic",ext:"heic"};
+  }
+  return null;
+}
+async function storageDelete(path:string) {
+  if(!path)return;
+  await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
+  await db("arsegramm_uploads","object_path=eq."+encodeURIComponent(path),"DELETE");
+}
 function bytesToHex(b: ArrayBufferLike) {
   return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("");
 }
@@ -75,7 +95,7 @@ function publicProfile(row: any) {
   const d = row.user_data || {};
   return {
     userId: String(row.user_id || "").padStart(8, "0"), username: row.username,
-    fullName: clean(d.fullName || row.username, 50), avatar: clean(d.avatar, 500),
+    fullName: clean(d.fullName || row.username, 50), avatar: clean(d.avatar, 500), banner: clean(d.banner, 500), profileLayout: d.profileLayout || {},
     description: clean(d.description, 300), role: d.role || "user", premium: d.premium || null,
     verification: d.verification || {}, createdAt: Number(d.createdAt || row.created_at || 0),
   };
@@ -113,7 +133,7 @@ async function auth(req: Request) {
 }
 function userDefaults(fullName: string) {
   return {
-    fullName, avatar: "", description: "", role: "user", coins: 0, settings: {
+    fullName, avatar: "", banner: "", profileLayout:{avatarPosition:"left",avatarX:50,avatarY:50,bannerX:50,bannerY:50,bannerHeight:170}, description: "", role: "user", coins: 0, settings: {
       theme: "light", accent: "#3390ec", font: "system", fontSize: 15, wallpaper: "default",
       bubbleStyle: "rounded", compact: false, animations: true, sounds: true, notifications: true,
       notify: { messages: true, gifts: true, coins: true, bonus: true, system: true, account: true },
@@ -159,6 +179,16 @@ async function insertMessage(from: any, data: any) {
 async function handleApi(req: Request, path: string, url: URL) {
   const method = req.method;
   if (path === "/api/info" && method === "GET") return json({ name: APP_NAME, version: VERSION });
+  if (path.startsWith("/api/profile-media/") && method === "GET") {
+    const parts=path.slice("/api/profile-media/".length).split("/"),username=decodeURIComponent(parts[0]||""),kind=parts[1];
+    if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)||!["avatar","banner"].includes(kind))return json({error:"Изображение не найдено"},404);
+    const target=await getUser(username),objectPath=String(target?.user_data?.[kind]||"");
+    if(!target||!objectPath.startsWith(lower(username)+"/profile/"+kind+"/"))return json({error:"Изображение не найдено"},404);
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
+    if(!stored.ok)return json({error:"Изображение недоступно"},404);
+    const headers=new Headers(cors);headers.set("Content-Type",stored.headers.get("Content-Type")||"application/octet-stream");headers.set("Cache-Control","public, max-age=300, immutable");headers.set("X-Content-Type-Options","nosniff");
+    return new Response(stored.body,{status:200,headers});
+  }
   if (path.startsWith("/api/public-profiles/") && method === "GET") {
     const id = decodeURIComponent(path.slice("/api/public-profiles/".length));
     if (!/^\d{8}$/.test(id)) return json({ error: "ID профиля должен содержать 8 цифр" }, 400);
@@ -203,6 +233,30 @@ async function handleApi(req: Request, path: string, url: URL) {
     return json({ ok: true });
   }
 
+  if(path.startsWith("/api/profile-media/")&&(method==="POST"||method==="DELETE")){
+    const kind=path.slice("/api/profile-media/".length);
+    if(!["avatar","banner"].includes(kind))return json({error:"Неизвестный тип изображения"},400);
+    const oldPath=String(me.user_data?.[kind]||"");
+    if(method==="DELETE"){
+      await saveUser(me,{[kind]:""});
+      if(oldPath.startsWith(meLower+"/profile/"+kind+"/"))await storageDelete(oldPath);
+      return json({ok:true,user:publicUser(me)});
+    }
+    const bytes=new Uint8Array(await req.arrayBuffer()),limit=kind==="avatar"?8*1024*1024:12*1024*1024;
+    if(!bytes.length||bytes.length>limit)return json({error:"Размер изображения превышает допустимый лимит"},413);
+    const detected=detectImage(bytes);
+    if(!detected)return json({error:"Файл не распознан как поддерживаемое изображение"},415);
+    const objectPath=meLower+"/profile/"+kind+"/"+crypto.randomUUID()+"."+detected.ext;
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":detected.mime,"x-upsert":"true"},body:bytes});
+    if(!stored.ok)return json({error:"Не удалось сохранить изображение в хранилище"},502);
+    const uploadId=crypto.randomUUID();
+    try{
+      await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"arsegramm-files",object_path:objectPath,content_type:detected.mime,byte_size:bytes.byteLength,metadata:{scope:"profile",kind}}, "return=minimal");
+      await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind});
+    }catch(error){await storageDelete(objectPath);throw error}
+    if(oldPath.startsWith(meLower+"/profile/"+kind+"/")&&oldPath!==objectPath)await storageDelete(oldPath);
+    return json({ok:true,user:publicUser(me),contentType:detected.mime,size:bytes.byteLength});
+  }
   if (path.startsWith("/api/files/") && method === "GET") {
     const id=decodeURIComponent(path.slice("/api/files/".length));
     const uploads=await db("arsegramm_uploads","select=id,owner_username_lower,bucket_id,object_path,content_type,byte_size,metadata&id=eq."+encodeURIComponent(id)+"&limit=1");
@@ -226,7 +280,11 @@ async function handleApi(req: Request, path: string, url: URL) {
     const b = await req.json(), patch: Record<string, unknown> = {};
     if (typeof b.fullName === "string") patch.fullName = clean(b.fullName, 50);
     if (typeof b.description === "string") patch.description = clean(b.description, 300);
-    if (typeof b.avatar === "string") patch.avatar = clean(b.avatar, 500);
+    if (typeof b.profileLayout === "object" && b.profileLayout) {
+      const p=b.profileLayout,clamp=(v:number,min:number,max:number)=>Math.max(min,Math.min(max,Number(v)||min));
+      patch.profileLayout={avatarPosition:["left","center","right"].includes(p.avatarPosition)?p.avatarPosition:"left",avatarX:clamp(p.avatarX,0,100),avatarY:clamp(p.avatarY,0,100),bannerX:clamp(p.bannerX,0,100),bannerY:clamp(p.bannerY,0,100),bannerHeight:clamp(p.bannerHeight,100,260)};
+    }
+    if (typeof b.avatar === "string" && !b.avatar.startsWith("data:")) patch.avatar = clean(b.avatar, 500);
     await saveUser(me, patch);
     return json({ user: publicUser(me) });
   }
