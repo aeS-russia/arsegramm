@@ -265,3 +265,45 @@
 @media(max-width:1100px){.arse-home .home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:860px){.app{grid-template-columns:1fr!important}.sidebar{width:100%!important;min-width:0!important}.nav-row{grid-template-columns:repeat(9,minmax(0,1fr))!important}.home-screen.arse-home{display:none!important}.channel-toolbar{flex-wrap:wrap}.channel-toolbar .s-input{flex-basis:100%}}@media(max-width:600px){.channel-card{gap:9px;padding:10px}.channel-card .btn{font-size:11px;padding:8px}.channel-card-main p{max-width:190px}}
 
 .cookie-notice{position:fixed;z-index:100001;left:22px;bottom:22px;width:min(560px,calc(100vw - 32px));display:flex;align-items:flex-end;gap:18px;padding:18px 20px;background:var(--panel,#fff);color:var(--text,#172033);border:1px solid var(--border,#e3e8ef);border-radius:16px;box-shadow:0 20px 70px rgba(10,25,45,.18)}.cookie-notice[hidden]{display:none}.cookie-notice b{font-size:14px}.cookie-notice p{font-size:12px;line-height:1.55;color:var(--text-2,#65738a);margin:6px 0 0}.cookie-actions{display:flex;flex-direction:column;gap:7px;flex:0 0 auto}.cookie-actions .btn{white-space:nowrap}@media(max-width:600px){.cookie-notice{left:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 20px);display:block;padding:15px}.cookie-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}.cookie-actions .btn{font-size:11px;padding:9px 7px}}
+
+
+/* 6.2.7 — restrained, functional home screen */
+.home-screen.arse-home{
+ width:min(100%,920px)!important;max-width:920px!important;align-self:flex-start!important;
+ margin:0!important;padding:38px clamp(22px,4vw,48px) 42px!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
+ gap:28px!important;text-align:left!important;background:transparent!important;
+}
+.home-clean-header{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.home-clean-header h1{font-size:30px;line-height:1.15;letter-spacing:-.055em;margin:8px 0 5px;color:var(--text);font-weight:780}
+.home-clean-header p{margin:0;color:var(--text-2);font-size:13px;line-height:1.5}
+.home-clean-header .btn{font-size:12px}
+.home-clean-label{font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--accent)}
+.home-clean-welcome{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:27px 29px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+.home-clean-welcome-copy h2{margin:9px 0 6px;font-size:25px;line-height:1.15;letter-spacing:-.05em;color:var(--text);font-weight:760}
+.home-clean-welcome-copy p{margin:0 0 17px;color:var(--text-2);font-size:13px;line-height:1.6}
+.home-clean-welcome-copy .btn{min-height:39px;border-radius:9px;box-shadow:none}
+.home-clean-account{width:205px;flex:0 0 205px;display:flex;flex-direction:column;gap:8px;padding:15px;border:1px solid var(--border);border-radius:11px;background:var(--bg)}
+.home-clean-account span{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--text-3)}
+.home-clean-account strong{font:700 22px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--text)}
+.home-clean-account button{align-self:flex-start;padding:0;border:0;background:none;color:var(--accent);font-size:11px;font-weight:700}
+.home-clean-section{max-width:690px}
+.home-clean-section-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.home-clean-section-head h3{margin:0;font-size:16px;letter-spacing:-.025em;color:var(--text)}
+.home-clean-section-head span{font-size:10px;color:var(--text-3)}
+.home-clean-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-clean-links button{min-width:0;display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;border:1px solid var(--border);border-radius:11px;background:var(--panel);color:var(--text);transition:border-color .15s,background .15s}
+.home-clean-links button:hover{border-color:color-mix(in srgb,var(--accent) 35%,var(--border));background:var(--hover)}
+.home-clean-link-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:var(--panel-2);color:var(--accent);font-size:20px}
+.home-clean-links button>span:nth-child(2){display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.home-clean-links b{font-size:12px;font-weight:700}
+.home-clean-links small{font-size:10px;color:var(--text-2)}
+.home-clean-links i{font-style:normal;color:var(--text-3);font-size:16px}
+.home-clean-foot{max-width:690px;margin:0;color:var(--text-3);font-size:10px;line-height:1.6}
+@media(max-width:860px){.home-screen.arse-home{display:none!important}}
+@media(max-width:600px){
+ .home-clean-header{align-items:flex-start}.home-clean-header h1{font-size:25px}
+ .home-clean-welcome{align-items:flex-start;flex-direction:column;padding:20px}
+ .home-clean-account{width:100%;flex-basis:auto}
+ .home-clean-links{grid-template-columns:1fr}
+}
