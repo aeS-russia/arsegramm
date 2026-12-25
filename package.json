@@ -1,6 +1,6 @@
 {
   "name": "arsegramm-cloud",
-  "version": "6.2.0",
+  "version": "6.2.1",
   "private": true,
   "description": "Arsegramm Cloud — web client backed by Supabase",
   "scripts": {
