@@ -9,6 +9,12 @@
  */
 'use strict';
 
+if (process.env.ARSEGRAMM_ENABLE_LEGACY_LOCAL_SERVER !== '1') {
+  console.error('Локальный сервер Arsegramm отключён. Используйте Arsegramm Cloud: https://aeS-russia.github.io/arsegramm/');
+  process.exit(1);
+}
+
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
