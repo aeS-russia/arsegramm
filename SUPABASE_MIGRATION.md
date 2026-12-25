@@ -1,6 +1,6 @@
 # Arsegramm Cloud migration status
 
-Updated: 25 December 2026. Cloud API version: 6.2.1 (Edge Function deployment version 10).
+Updated: 25 December 2026. Cloud API version: 6.2.2 (Edge Function deployment version 13).
 
 ## Architecture
 
@@ -21,7 +21,7 @@ Arsegramm-specific tables use the `arsegramm_*` prefix and have RLS enabled. The
 - Public profile lookup by ID.
 - Profile and settings read/update.
 - User listing/search.
-- Direct text messages, history, edit/delete own messages, WebSocket delivery/polling.
+- Direct text messages, file upload/download through private Supabase Storage, history, edit/delete own messages, WebSocket delivery/polling.
 - Contacts and block lists.
 - Active session listing and revocation.
 - Message pin/unpin.
@@ -33,7 +33,7 @@ The existing `ezovsk1y` database account is pinned to role `owner` and lifetime 
 
 ## Still incomplete
 
-The full legacy backend is not yet ported. Remaining work includes binary uploads and protected file downloads through Supabase Storage, complete group-chat API and realtime events, full gift catalog seeding/sending/upgrading/conversion, complete admin account moderation and verification workflows, support inbox, robust presence/typing/read receipts, and push notifications. The Android APK and other old native packages are legacy; the Android source project is not present in this repository, so those binaries have not been rebuilt.
+The full legacy backend is not yet ported. File upload/download code and a private Storage bucket have been deployed but still need end-to-end client testing. Remaining work includes complete group-chat API and realtime events, full gift catalog seeding/sending/upgrading/conversion, complete admin account moderation and verification workflows, support inbox, robust presence/typing/read receipts, and push notifications. The Android APK and other old native packages are legacy; the Android source project is not present in this repository, so those binaries have not been rebuilt.
 
 ## Data migration note
 
