@@ -257,6 +257,21 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(oldPath.startsWith(meLower+"/profile/"+kind+"/")&&oldPath!==objectPath)await storageDelete(oldPath);
     return json({ok:true,user:publicUser(me),contentType:detected.mime,size:bytes.byteLength});
   }
+  if (path === "/api/chat-media" && method === "POST") {
+    const name=clean(url.searchParams.get("name")||"file",180).replace(/[\\/\\\\]/g,"_")||"file";
+    const mime=clean(req.headers.get("content-type")||"application/octet-stream",120).toLowerCase();
+    const bytes=new Uint8Array(await req.arrayBuffer());
+    if(!bytes.length)return json({error:"Файл пустой"},400);
+    if(bytes.byteLength>50*1024*1024)return json({error:"Максимальный размер файла — 50 МБ"},413);
+    if(/^(text\\/html|application\\/x-httpd-php|image\\/svg\\+xml|application\\/x-msdownload)/i.test(mime))return json({error:"Этот тип файла не поддерживается"},415);
+    const objectPath=meLower+"/chat/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
+    if(!stored.ok)return json({error:"Не удалось сохранить файл в хранилище"},502);
+    const uploadId="f_"+crypto.randomUUID();
+    try{await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:bytes.byteLength,metadata:{name,scope:"chat-pending"},created_at:Date.now()},"return=minimal")}
+    catch(error){await storageDelete(objectPath);throw error}
+    return json({ok:true,uploadId,name,mime,size:bytes.byteLength});
+  }
   if (path.startsWith("/api/files/") && method === "GET") {
     const id=decodeURIComponent(path.slice("/api/files/".length));
     const uploads=await db("arsegramm_uploads","select=id,owner_username_lower,bucket_id,object_path,content_type,byte_size,metadata&id=eq."+encodeURIComponent(id)+"&limit=1");
@@ -600,21 +615,31 @@ async function handleSocket(req: Request) {
         const to=clean(data.to,32), targetName=to.toLowerCase()==="favorites"?user.username:to;
         const target=await getUser(targetName);
         if(!target){send({type:"error",error:"Получатель не найден",id:data.id});return;}
-        const base64=String(data.data||"");
-        if(!base64 || base64.length>Math.ceil(50*1024*1024*1.4)+2048){send({type:"error",error:"Файл пустой или слишком большой",id:data.id});return;}
-        const binary=atob(base64), bytes=new Uint8Array(binary.length);
-        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-        if(bytes.byteLength>50*1024*1024){send({type:"error",error:"Максимальный размер файла — 50 МБ",id:data.id});return;}
-        const mime=clean(data.mime,120)||"application/octet-stream";
-        if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml)$/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id:data.id});return;}
-        const name=clean(data.name,180).replace(/[\\/\\\\]/g,"_")||"file";
-        const id=clean(data.id,80)||crypto.randomUUID();
-        const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
-        const upload=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath,{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
-        if(!upload.ok){send({type:"error",error:"Не удалось загрузить файл в Supabase Storage",id});return;}
-        const fid="f_"+crypto.randomUUID(), now=Date.now();
-        const msg={id,type:"file",from:user.username,fromName:user.user_data?.fullName||user.username,to:to.toLowerCase()==="favorites"?"favorites":target.username,content:clean(data.content,300),name,size:bytes.byteLength,mime,fileId:fid,url:"/api/files/"+fid,replyTo:data.replyTo||null,forwardedFrom:clean(data.forwardedFrom,50)||null,edited:false,time:now,delivered:false,read:false};
-        await db("arsegramm_uploads","", "POST",{id:fid,owner_username_lower:lower(user.username),bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:bytes.byteLength,metadata:{name,messageId:id},created_at:now},"return=minimal");
+        const id=clean(data.id,80)||crypto.randomUUID(), now=Date.now();
+        let file:any=null, name="", mime="", size=0, fid="";
+        if(data.uploadId){
+          fid=clean(data.uploadId,100);
+          const rows=await db("arsegramm_uploads","select=id,owner_username_lower,bucket_id,object_path,content_type,byte_size,metadata&id=eq."+encodeURIComponent(fid)+"&limit=1");
+          file=rows?.[0];
+          if(!file||file.owner_username_lower!==lower(user.username)||file.metadata?.scope!=="chat-pending"){send({type:"error",error:"Загруженный файл не найден или недоступен",id});return;}
+          name=clean(file.metadata?.name,180)||"file";mime=clean(file.content_type,120)||"application/octet-stream";size=Number(file.byte_size)||0;
+        }else{
+          const base64=String(data.data||"");
+          if(!base64||base64.length>Math.ceil(50*1024*1024*1.4)+2048){send({type:"error",error:"Файл пустой или слишком большой",id});return;}
+          const binary=atob(base64),bytes=new Uint8Array(binary.length);
+          for(let k=0;k<binary.length;k++)bytes[k]=binary.charCodeAt(k);
+          if(bytes.byteLength>50*1024*1024){send({type:"error",error:"Максимальный размер файла — 50 МБ",id});return;}
+          mime=clean(data.mime,120)||"application/octet-stream";
+          if(/^(text\\/html|application\\/x-httpd-php|image\\/svg\\+xml)/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id});return;}
+          name=clean(data.name,180).replace(/[\\/\\\\]/g,"_")||"file";size=bytes.byteLength;
+          const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
+          const upload=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
+          if(!upload.ok){send({type:"error",error:"Не удалось загрузить файл в Supabase Storage",id});return;}
+          fid="f_"+crypto.randomUUID();
+          await db("arsegramm_uploads","", "POST",{id:fid,owner_username_lower:lower(user.username),bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:size,metadata:{name,messageId:id,scope:"chat"},created_at:now},"return=minimal");
+        }
+        const msg={id,type:"file",from:user.username,fromName:user.user_data?.fullName||user.username,to:to.toLowerCase()==="favorites"?"favorites":target.username,content:clean(data.content,300),name,size,mime,fileId:fid,url:"/api/files/"+fid,replyTo:data.replyTo||null,forwardedFrom:clean(data.forwardedFrom,50)||null,edited:false,time:now,delivered:false,read:false,width:Number(data.width)||0,height:Number(data.height)||0,albumId:clean(data.albumId,100)||undefined,albumIndex:Number.isFinite(Number(data.albumIndex))?Number(data.albumIndex):undefined,albumSize:Number(data.albumSize)||undefined};
+        if(file)await db("arsegramm_uploads","id=eq."+encodeURIComponent(fid),"PATCH",{metadata:{name,messageId:id,scope:"chat"}},"return=minimal");
         await db("arsegramm_messages","", "POST",{id,from_username:user.username,from_username_lower:lower(user.username),to_username:msg.to,to_username_lower:lower(target.username),payload:msg,created_at:now},"return=minimal");
         send({type:"message",message:msg});
         send({type:"ack",id,chat:msg.to==="favorites"?"favorites":lower(msg.to),status:"sent"});
