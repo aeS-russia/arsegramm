@@ -1,7 +1,4 @@
-/* Arsegramm — GitHub Pages (PWA) build configuration.
-   Укажите адрес вашего backend-сервера Arsegramm (Node.js), например:
-   window.ARSEGRAMM_SERVER_URL = 'https://arsegramm-server.onrender.com';
-   Оставьте пустым, чтобы пользователь мог ввести адрес сервера в приложении.
-   Не указывайте localhost/127.0.0.1 — из интернета он недоступен. */
-window.ARSEGRAMM_SERVER_URL = "";
+/* Arsegramm Cloud — fixed first-party backend. No manual server setup. */
+window.ARSEGRAMM_SERVER_URL = "https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api";
+window.ARSEGRAMM_SUPABASE_KEY = "sb_publishable_NFrdgXX2VVehqkyt5Z0ffw_AknRU7sj";
 window.ARSEGRAMM_PWA = true;
