@@ -1,24 +1,26 @@
-# Arsegramm backend deployment
+# Arsegramm Cloud
 
-## GitHub Pages frontend
-The web client remains at:
-https://ezovsk1yarseny-code.github.io/arsegramm/
+Arsegramm no longer requires a separately deployed Node.js server for the web client.
 
-GitHub Pages is static hosting; it cannot run Node.js, persist user data, accept uploads, or host WebSockets.
+## Production setup
 
-## Deploy the backend
-1. Create a new Web Service from this repository in Render.
-2. Use the included `render.yaml` Blueprint (or set Build command to `npm ci`, Start command to `npm start`).
-3. Keep the persistent disk mounted at `/var/data`; this stores accounts, sessions, messages, uploads, and backups.
-4. Set `ARSEGRAMM_OWNER` to the exact owner username if it differs from the built-in default.
-5. After Render assigns the service URL, set `window.ARSEGRAMM_SERVER_URL` in `WEB/app/config.js` to that HTTPS URL, commit, and wait for GitHub Pages deployment.
+- Frontend: GitHub Pages, published from `WEB/` by GitHub Actions.
+- Backend and database: Supabase project `ghmghatetbhqavybgemp` (Frankfurt, Free plan).
+- Edge Function: `arsegramm-api`.
+- API endpoint: `https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api`.
 
-The frontend automatically uses WSS when the backend URL is HTTPS. Do not put a trailing slash in the server URL.
+The endpoint and publishable key are configured in `WEB/app/config.js`. The client connects automatically; there is no server address field or manual server selection.
 
-## Local Windows start
-Run `START.bat` from the repository root. It installs the dependency if needed and launches the Node.js backend. Node.js 20+ is required.
+## Secrets
 
-## Important
-- Never commit `.env`, `data/`, `storage/uploads/`, or database backups.
-- Configure a strong owner account password and keep server environment variables private.
-- Do not use an ephemeral filesystem for production data.
+The Supabase secret/service-role key must remain in Supabase Function secrets. Never put it in `WEB/app/config.js`, GitHub, or any client build. The publishable key in the web configuration is designed for public clients; database tables remain protected by RLS and have no direct grants to browser roles.
+
+## Deploying changes
+
+Push changes to `main`. The GitHub Actions workflow publishes the `WEB/` directory to GitHub Pages. Edge Function changes are deployed to Supabase separately.
+
+## Migration status
+
+Core authentication, profiles, settings, user lookup, personal text messages, message history and basic WebSocket delivery are connected. File uploads, groups, gifts, ArseCoin transfers, Premium, moderation/admin and several realtime features are still being ported. See `SUPABASE_MIGRATION.md` for the detailed status.
+
+The old Node.js backend files are retained as legacy source for reference; they are not the web client's active database.
