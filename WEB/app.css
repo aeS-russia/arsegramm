@@ -369,3 +369,33 @@
  .fun-auth-card{padding:22px 17px 18px!important;border-radius:17px!important}
  .fun-register-form .field{margin-bottom:13px}
 }
+
+
+/* Fungram 7.3 — bold sunflower / ink identity */
+.fun-auth{background:#fff9e8!important;color:#191a17!important}
+.fun-auth-shell{gap:clamp(42px,7vw,92px)!important}
+.fun-auth-hero{position:relative!important}
+.fun-brand-mark{width:88px!important;height:88px!important;border-radius:27px!important;background:#ffd43b!important;color:#171811!important;box-shadow:0 12px 0 #171811!important;transform:rotate(-4deg);margin-bottom:34px!important}
+.fun-brand-mark svg path:first-child{fill:currentColor}
+.fun-brand-mark svg path:last-child{stroke:#ffd43b!important}
+.fun-wordmark{font-size:clamp(56px,7vw,78px)!important;letter-spacing:-5px!important;color:#171811!important}
+.fun-wordmark span{color:#d69e00!important}
+.fun-tagline{color:#6b624a!important;font-size:19px!important;font-weight:550!important}
+.fun-auth-points li i{background:#ffedaa!important;color:#171811!important}
+.fun-auth-points li b{color:#171811!important}
+.fun-auth-points li small{color:#776d55!important}
+.fun-auth-card{border:2px solid #171811!important;border-radius:24px!important;box-shadow:9px 9px 0 #171811!important}
+.fun-form-kicker{color:#a77b00!important}
+.fun-auth-card .auth-logo h1{color:#171811!important}
+.fun-auth-card .field input:focus{border-color:#d69e00!important;box-shadow:0 0 0 3px rgba(255,212,59,.32)!important}
+.fun-register-submit{background:#ffd43b!important;color:#171811!important;border:2px solid #171811!important;box-shadow:3px 3px 0 #171811!important;transition:transform .15s ease,box-shadow .15s ease!important}
+.fun-register-submit:hover{background:#ffdf66!important;transform:translate(1px,1px)!important;box-shadow:2px 2px 0 #171811!important}
+.fun-auth-switch button{color:#9a7000!important}
+.fun-auth-footer{border-color:#eee3c5!important;color:#9a9078!important}
+@media(max-width:860px){
+ .fun-brand-mark{width:66px!important;height:66px!important;border-radius:21px!important;margin-bottom:17px!important;box-shadow:0 7px 0 #171811!important}
+ .fun-wordmark{font-size:51px!important;letter-spacing:-3.5px!important}
+ .fun-tagline{font-size:15px!important}
+ .fun-auth-card{box-shadow:6px 6px 0 #171811!important}
+}
+@media(prefers-reduced-motion:reduce){.fun-brand-mark,.fun-register-submit{transition:none!important;transform:none!important}}
