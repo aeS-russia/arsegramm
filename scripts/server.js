@@ -45,7 +45,7 @@ const ROOT = IS_SEA
   : (process.env.ARSEGRAMM_DATA_ROOT ? path.resolve(process.env.ARSEGRAMM_DATA_ROOT) : CODE_ROOT);
 const DEPLOY_DIR = IS_SEA ? path.dirname(process.execPath) : CODE_ROOT;
 const EMBEDDED = (typeof global.__ARSEGRAMM_EMBEDDED_FILES__ === 'object' && global.__ARSEGRAMM_EMBEDDED_FILES__) || null;
-const APP_DIR = IS_SEA ? path.join(ROOT, 'app') : path.join(CODE_ROOT, 'app');
+const APP_DIR = IS_SEA ? path.join(ROOT, 'app') : path.join(CODE_ROOT, 'WEB');
 const SITE_DIR = path.join(DEPLOY_DIR, 'site');
 const DOWNLOADS_DIR = path.join(DEPLOY_DIR, 'downloads');
 const STORAGE_DIR = path.join(ROOT, 'storage');
@@ -1383,6 +1383,7 @@ function handleStatic(req, res, pathname) {
     if (path.resolve(ICONS_DIR) !== path.resolve(path.join(CODE_ROOT, 'storage', 'icons'))) {
       if (serveFile(req, res, path.join(CODE_ROOT, 'storage', 'icons'), rel)) return true;
     }
+    if (serveFile(req, res, path.join(CODE_ROOT, 'WEB', 'storage', 'icons'), rel)) return true;
     return true;
   }
   if (pathname.startsWith('/storage/')) {

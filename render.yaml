@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: arsegramm-server
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/info
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: HOST
+        value: 0.0.0.0
+      - key: ARSEGRAMM_DATA_ROOT
+        value: /var/data
+      - key: CORS_ORIGINS
+        value: https://ezovsk1yarseny-code.github.io
+    disk:
+      name: arsegramm-data
+      mountPath: /var/data
+      sizeGB: 1
