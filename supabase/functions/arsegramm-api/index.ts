@@ -251,8 +251,7 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(action==="create"){
       const title=clean(b.title,60),description=clean(b.description,300);
       if(title.length<2)return json({error:"Название канала должно содержать минимум 2 символа"},400);
-      const slug=lower(title).replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,40)||"channel";
-      const id=crypto.randomUUID(),inviteCode=randomToken().slice(0,18),now=Date.now(),isPublic=b.isPublic!==false;
+      const id=crypto.randomUUID(),baseSlug=lower(title).replace(/[^a-z0-9_]+/g,"_").replace(/^_+|_+$/g,"").slice(0,32)||"channel",slug=baseSlug+"_"+id.slice(0,5),inviteCode=randomToken().slice(0,18),now=Date.now(),isPublic=b.isPublic!==false;
       await db("arsegramm_channels","", "POST",{id,title,slug,owner_username_lower:meLower,description,is_public:isPublic,invite_code:inviteCode,created_at:now},"return=minimal");
       await db("arsegramm_channel_members","", "POST",{channel_id:id,username_lower:meLower,member_role:"owner",joined_at:now},"return=minimal");
       return json({ok:true,channel:{id,title,slug,description,isPublic,owner:meLower,subscribed:true,memberRole:"owner",inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(inviteCode)}});
