@@ -115,6 +115,11 @@ async function getMessagesFor(me: string, peer: string, limit = 300) {
   const rows = await db("arsegramm_messages", "select=payload,created_at&" + filter + "&order=created_at.asc&limit=" + Math.max(1, Math.min(500, limit)));
   return (rows || []).map((r: any) => r.payload).filter(Boolean);
 }
+async function getRecentMessagesFor(me: string, limit = 300) {
+  const name = lower(me);
+  const rows = await db("arsegramm_messages", "select=payload,created_at&or=(from_username_lower.eq." + encodeURIComponent(name) + ",to_username_lower.eq." + encodeURIComponent(name) + ")&order=created_at.desc&limit=" + Math.max(1, Math.min(500, limit)));
+  return (rows || []).reverse().map((r: any) => r.payload).filter(Boolean);
+}
 async function insertMessage(from: any, data: any) {
   const to = clean(data.to, 32);
   const targetName = to.toLowerCase() === "favorites" ? from.username : to;
@@ -222,8 +227,13 @@ async function handleApi(req: Request, path: string, url: URL) {
 async function handleSocket(req: Request) {
   const { socket, response } = Deno.upgradeWebSocket(req, { idleTimeout: 60 });
   let user: any = null, lastPoll = Date.now() - 30000, poll: number | null = null, closed = false;
+  const seen = new Set<string>();
+  let resolveClosed!: () => void;
+  const closedPromise = new Promise<void>((resolve) => { resolveClosed = resolve; });
+  // @ts-ignore Edge Runtime keeps the upgraded connection alive until it closes.
+  EdgeRuntime.waitUntil(closedPromise);
   const send = (payload: unknown) => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload)); };
-  const stop = () => { closed = true; if (poll) clearInterval(poll); };
+  const stop = () => { closed = true; if (poll) clearInterval(poll); resolveClosed(); };
   socket.onclose = stop;
   socket.onerror = stop;
   const timeout = setTimeout(() => { if (!user && socket.readyState === WebSocket.OPEN) socket.close(4001, "auth timeout"); }, 10000);
@@ -237,15 +247,18 @@ async function handleSocket(req: Request) {
         if (!session) { send({ type: "auth_error", error: "Сессия недействительна" }); socket.close(4001, "invalid token"); return; }
         user = session.user; clearTimeout(timeout);
         send({ type: "ready", user: publicUser(user), online: [], server: { name: APP_NAME, version: VERSION }, welcomeCoins: 0, bonusAmount: 50 });
-        const history = await getMessagesFor(user.username, "favorites", 300);
+        const history = await getRecentMessagesFor(user.username, 300);
         if (history.length) send({ type: "history", messages: history });
         poll = setInterval(async () => {
           if (closed || !user) return;
           try {
-            const rows = await db("arsegramm_messages", "select=payload,created_at&or=(from_username_lower.eq." + encodeURIComponent(lower(user.username)) + ",to_username_lower.eq." + encodeURIComponent(lower(user.username)) + ")&created_at=gt." + lastPoll + "&order=created_at.asc&limit=100");
+            const rows = await db("arsegramm_messages", "select=payload,created_at&or=(from_username_lower.eq." + encodeURIComponent(lower(user.username)) + ",to_username_lower.eq." + encodeURIComponent(lower(user.username)) + ")undefined");
             for (const row of rows || []) {
               const msg = row.payload;
-              if (msg && lower(msg.from) !== lower(user.username)) send({ type: "message", message: msg });
+              if (msg && !seen.has(String(msg.id))) {
+                seen.add(String(msg.id));
+                if (lower(msg.from) !== lower(user.username)) send({ type: "message", message: msg });
+              }
               lastPoll = Math.max(lastPoll, Number(row.created_at || 0));
             }
           } catch (e) { console.error("poll", e); }
