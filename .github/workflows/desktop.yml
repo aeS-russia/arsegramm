@@ -1,0 +1,44 @@
+name: Build Arsegramm Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "package.json"
+      - ".github/workflows/desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Build Windows installer
+        run: npm run desktop:build
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arsegramm-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish installer release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-build-${{ github.run_number }}
+          name: Arsegramm Windows ${{ github.run_number }}
+          prerelease: true
+          files: dist/*.exe
+          generate_release_notes: true
