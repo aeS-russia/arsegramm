@@ -20,6 +20,7 @@ const PRECACHE = [
   "./storage/icons/arsegramm-96.png",
   "./storage/icons/arsegramm-app.svg",
   "./storage/icons/arsegramm-logo.png",
+  "./storage/icons/fungram-logo.svg",
   "./storage/icons/arsegramm.ico",
   "./storage/icons/arsegramm.svg",
   "./storage/icons/default-avatar.svg",
