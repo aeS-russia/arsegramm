@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "5.0.0";
+const VERSION = "6.2.2";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -62,14 +62,29 @@ async function db(table: string, query = "", method = "GET", body?: unknown, pre
   return data;
 }
 async function getUser(username: string) {
-  const rows = await db("arsegramm_users", "select=username_lower,username,password_hash,user_data,created_at&username_lower=eq." + encodeURIComponent(lower(username)) + "&limit=1");
+  const rows = await db("arsegramm_users", "select=user_id,username_lower,username,password_hash,user_data,created_at&username_lower=eq." + encodeURIComponent(lower(username)) + "&limit=1");
   return rows?.[0] || null;
+}
+async function getUserById(id: string) {
+  if (!/^\d{8}$/.test(id)) return null;
+  const rows = await db("arsegramm_users", "select=user_id,username_lower,username,user_data,created_at&user_id=eq." + String(Number(id)) + "&limit=1");
+  return rows?.[0] || null;
+}
+function publicProfile(row: any) {
+  if (!row) return null;
+  const d = row.user_data || {};
+  return {
+    userId: String(row.user_id || "").padStart(8, "0"), username: row.username,
+    fullName: clean(d.fullName || row.username, 50), avatar: clean(d.avatar, 500),
+    description: clean(d.description, 300), role: d.role || "user", premium: d.premium || null,
+    verification: d.verification || {}, createdAt: Number(d.createdAt || row.created_at || 0),
+  };
 }
 function publicUser(row: any) {
   if (!row) return null;
   const d = row.user_data || {};
   const { passwordHash: _a, password_hash: _b, ...safe } = d;
-  return { ...safe, username: row.username, usernameLower: row.username_lower, role: d.role || "user", coins: Number(d.coins || 0), settings: d.settings || {} };
+  return { ...safe, userId: String(row.user_id || "").padStart(8, "0"), username: row.username, usernameLower: row.username_lower, role: d.role || "user", coins: Number(d.coins || 0), settings: d.settings || {} };
 }
 async function saveUser(row: any, patch: Record<string, unknown>) {
   const data = { ...(row.user_data || {}), ...patch };
@@ -86,7 +101,7 @@ async function createSession(username: string, req: Request) {
   return token;
 }
 async function auth(req: Request) {
-  const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "").trim();
+  const token = (req.headers.get("authorization") || new URL(req.url).searchParams.get("token") || "").replace(/^Bearer\s+/i, "").trim();
   if (!token) return null;
   const rows = await db("arsegramm_sessions", "select=token_hash,username_lower,revoked_at&token_hash=eq." + await sha256(token) + "&revoked_at=is.null&limit=1");
   const session = rows?.[0];
@@ -144,6 +159,12 @@ async function insertMessage(from: any, data: any) {
 async function handleApi(req: Request, path: string, url: URL) {
   const method = req.method;
   if (path === "/api/info" && method === "GET") return json({ name: APP_NAME, version: VERSION });
+  if (path.startsWith("/api/public-profiles/") && method === "GET") {
+    const id = decodeURIComponent(path.slice("/api/public-profiles/".length));
+    if (!/^\d{8}$/.test(id)) return json({ error: "ID профиля должен содержать 8 цифр" }, 400);
+    const target = await getUserById(id);
+    return target ? json({ profile: publicProfile(target) }) : json({ error: "Профиль не найден" }, 404);
+  }
   if (path === "/api/config" && method === "GET") return json({ maxMessageLength: MAX_MESSAGE, maxFileSize: 50 * 1024 * 1024, maxUploadMb: 50, welcomeCoins: 0, bonusAmount: 50, bonusIntervalMs: 86400000 });
   if (path === "/api/register" && method === "POST") {
     const b = await req.json();
@@ -154,12 +175,18 @@ async function handleApi(req: Request, path: string, url: URL) {
     if (!count?.length && key !== "ezovsk1y") return json({ error: "Первый аккаунт Arsegramm должен иметь username ezovsk1y" }, 403);
     if (await getUser(key)) return json({ error: "Этот username уже занят" }, 409);
     const userData = userDefaults(fullName || username);
+    if (key === "ezovsk1y") {
+      userData.role = "owner";
+      userData.premium = { active: true, forever: true, plan: "owner", since: Date.now() };
+      userData.verification = { owner: true };
+    }
     userData.avatar = clean(b.avatar, 500);
     userData.description = clean(b.description, 300);
     const hash = await passwordHash(password);
     await db("arsegramm_users", "", "POST", { username_lower: key, username, password_hash: hash, user_data: userData }, "return=minimal");
     const token = await createSession(username, req);
-    return json({ user: publicUser({ username, username_lower: key, user_data: userData }), token });
+    const created = await getUser(key);
+    return json({ user: publicUser(created), token });
   }
   if (path === "/api/login" && method === "POST") {
     const b = await req.json(), username = clean(b.username, 32), user = await getUser(username);
@@ -175,6 +202,26 @@ async function handleApi(req: Request, path: string, url: URL) {
     await db("arsegramm_sessions", "token_hash=eq." + await sha256(session.token), "PATCH", { revoked_at: Date.now() }, "return=minimal");
     return json({ ok: true });
   }
+
+  if (path.startsWith("/api/files/") && method === "GET") {
+    const id=decodeURIComponent(path.slice("/api/files/".length));
+    const uploads=await db("arsegramm_uploads","select=id,owner_username_lower,bucket_id,object_path,content_type,byte_size,metadata&id=eq."+encodeURIComponent(id)+"&limit=1");
+    const file=uploads?.[0];
+    if(!file) return json({error:"Файл не найден"},404);
+    const messageId=clean(file.metadata?.messageId,80);
+    const rows=messageId?await db("arsegramm_messages","select=from_username_lower,to_username_lower&id=eq."+encodeURIComponent(messageId)+"&limit=1"):[];
+    const message=rows?.[0];
+    if(file.owner_username_lower!==meLower && (!message || (message.from_username_lower!==meLower && message.to_username_lower!==meLower))) return json({error:"Нет доступа к файлу"},403);
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(file.bucket_id)+"/"+file.object_path,{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
+    if(!stored.ok) return json({error:"Не удалось получить файл из Arsegramm Cloud"},502);
+    const headers=new Headers(cors);
+    headers.set("Content-Type",file.content_type||"application/octet-stream");
+    headers.set("Content-Length",String(file.byte_size||""));
+    headers.set("Content-Disposition","inline; filename*=UTF-8''"+encodeURIComponent(clean(file.metadata?.name,"180")||"file"));
+    headers.set("Cache-Control","private, max-age=60");
+    return new Response(stored.body,{status:200,headers});
+  }
+
   if (path === "/api/profile" && method === "PATCH") {
     const b = await req.json(), patch: Record<string, unknown> = {};
     if (typeof b.fullName === "string") patch.fullName = clean(b.fullName, 50);
@@ -191,8 +238,10 @@ async function handleApi(req: Request, path: string, url: URL) {
   }
   if (path === "/api/users" && method === "GET") {
     const q = lower(url.searchParams.get("q") || "");
-    const rows = await db("arsegramm_users", "select=username,username_lower,user_data&order=created_at.asc&limit=100");
-    return json({ users: (rows || []).filter((r: any) => r.username_lower !== meLower && (!q || r.username_lower.includes(q) || String(r.user_data?.fullName || "").toLowerCase().includes(q))).map(publicUser) });
+    if (q.length < 3) return json({ users: [], searchRequired: true, message: "Введите минимум 3 символа для поиска" });
+    const rows = await db("arsegramm_users", "select=user_id,username,username_lower,user_data,created_at&order=created_at.asc&limit=500");
+    const matches = (rows || []).filter((r: any) => r.username_lower !== meLower && (r.username_lower.includes(q) || String(r.user_data?.fullName || "").toLowerCase().includes(q)));
+    return json({ users: matches.slice(0, 8).map(publicUser), hasMore: matches.length > 8 });
   }
   if (path.startsWith("/api/users/") && method === "GET") {
     const target = await getUser(decodeURIComponent(path.slice("/api/users/".length)));
@@ -209,13 +258,179 @@ async function handleApi(req: Request, path: string, url: URL) {
     const messages = await getMessagesFor(meName, peer, 500);
     return json({ messages: messages.filter((m: any) => String(m.content || "").toLowerCase().includes(q)) });
   }
+
+  if (path === "/api/contacts" && method === "GET") {
+    const rows = await db("arsegramm_contacts", "select=contact_username_lower&owner_username_lower=eq." + encodeURIComponent(meLower) + "&order=created_at.asc");
+    const keys = (rows || []).map((r: any) => r.contact_username_lower);
+    const contacts = [];
+    for (const key of keys) { const u = await getUser(key); if (u) contacts.push(publicUser(u)); }
+    return json({ contacts, usernames: keys });
+  }
+  if (path === "/api/contacts" && method === "POST") {
+    const b = await req.json(), target = await getUser(clean(b.username, 32));
+    if (!target) return json({ error: "Пользователь не найден" }, 404);
+    if (target.username_lower === meLower) return json({ error: "Нельзя добавить себя в контакты" }, 400);
+    if (b.action === "remove") {
+      await db("arsegramm_contacts", "owner_username_lower=eq." + encodeURIComponent(meLower) + "&contact_username_lower=eq." + encodeURIComponent(target.username_lower), "DELETE");
+    } else {
+      await db("arsegramm_contacts", "", "POST", { owner_username_lower: meLower, contact_username_lower: target.username_lower }, "resolution=ignore-duplicates,return=minimal");
+    }
+    const rows = await db("arsegramm_contacts", "select=contact_username_lower&owner_username_lower=eq." + encodeURIComponent(meLower) + "&order=created_at.asc");
+    return json({ ok: true, usernames: (rows || []).map((x: any) => x.contact_username_lower), contact: publicUser(target) });
+  }
+  if (path.startsWith("/api/contacts/") && method === "DELETE") {
+    const key = lower(decodeURIComponent(path.slice("/api/contacts/".length)));
+    await db("arsegramm_contacts", "owner_username_lower=eq." + encodeURIComponent(meLower) + "&contact_username_lower=eq." + encodeURIComponent(key), "DELETE");
+    return json({ ok: true });
+  }
+  if (path === "/api/block" && method === "GET") {
+    const rows = await db("arsegramm_blocks", "select=blocked_username_lower&owner_username_lower=eq." + encodeURIComponent(meLower) + "&order=created_at.asc");
+    const keys = (rows || []).map((x: any) => x.blocked_username_lower), blocked = [];
+    for (const key of keys) { const u = await getUser(key); if (u) blocked.push(publicUser(u)); }
+    return json({ blocked, usernames: keys });
+  }
+  if (path === "/api/block" && method === "POST") {
+    const b = await req.json(), target = await getUser(clean(b.username, 32));
+    if (!target) return json({ error: "Пользователь не найден" }, 404);
+    if (target.username_lower === meLower) return json({ error: "Нельзя заблокировать себя" }, 400);
+    if (b.action === "unblock") {
+      await db("arsegramm_blocks", "owner_username_lower=eq." + encodeURIComponent(meLower) + "&blocked_username_lower=eq." + encodeURIComponent(target.username_lower), "DELETE");
+    } else {
+      await db("arsegramm_blocks", "", "POST", { owner_username_lower: meLower, blocked_username_lower: target.username_lower }, "resolution=ignore-duplicates,return=minimal");
+      await db("arsegramm_contacts", "owner_username_lower=eq." + encodeURIComponent(meLower) + "&contact_username_lower=eq." + encodeURIComponent(target.username_lower), "DELETE");
+    }
+    const rows = await db("arsegramm_blocks", "select=blocked_username_lower&owner_username_lower=eq." + encodeURIComponent(meLower));
+    return json({ ok: true, action: b.action === "unblock" ? "unblock" : "block", usernames: (rows || []).map((x: any) => x.blocked_username_lower) });
+  }
+  if (path === "/api/premium/plans" && method === "GET") {
+    const plans = [{id:"month",label:"1 месяц",days:30,price:3000},{id:"half",label:"6 месяцев",days:183,price:10000},{id:"year",label:"1 год",days:365,price:20000},{id:"two_years",label:"2 года",days:730,price:35000},{id:"forever",label:"Навсегда",days:0,price:50000,forever:true}];
+    return json({ plans, premium: me.user_data?.premium || null, owner: "ezovsk1y", ownerPerks: { premiumForever: true } });
+  }
+  if (path === "/api/premium/buy" && method === "POST") {
+    const b = await req.json(), plans: any = { month:{label:"1 месяц",days:30,price:3000},half:{label:"6 месяцев",days:183,price:10000},year:{label:"1 год",days:365,price:20000},two_years:{label:"2 года",days:730,price:35000},forever:{label:"Навсегда",days:0,price:50000,forever:true} };
+    const plan = plans[String(b.plan || "")];
+    if (!plan) return json({ error: "Неизвестный тариф Arse Premium" }, 400);
+    if (me.username_lower === "ezovsk1y" || me.user_data?.premium?.forever) return json({ error: "У вас Arse Premium навсегда — продление не требуется" }, 409);
+    const balance = Number(me.user_data?.coins || 0);
+    if (balance < plan.price) return json({ error: "Недостаточно ArseCoin", balance, price: plan.price }, 400);
+    const now = Date.now(), current = Number(me.user_data?.premium?.until || 0);
+    const premium = { active: true, forever: !!plan.forever, plan: String(b.plan), since: now, until: plan.forever ? 0 : Math.max(now,current) + plan.days*86400000 };
+    await saveUser(me, { coins: balance-plan.price, premium });
+    await db("arsegramm_coin_transactions", "", "POST", { id:"p_"+crypto.randomUUID(), from_username_lower:meLower, to_username_lower:"system", amount:plan.price, delta:-plan.price, tx_type:"premium", note:"Arse Premium · "+plan.label, payload:{plan:b.plan}, created_at:now }, "return=minimal");
+    return json({ ok:true, plan, coins:balance-plan.price, premium, user:publicUser(me) });
+  }
+  if (path === "/api/transfer" && method === "POST") {
+    const b = await req.json(), target = await getUser(clean(b.to, 32)), amount = Number(b.amount), note = clean(b.note, 140);
+    if (!Number.isInteger(amount) || amount < 1 || amount > 1000000) return json({ error:"Сумма перевода должна быть целым числом от 1 до 1 000 000 AC" },400);
+    if (!target) return json({ error:"Получатель не найден" },404);
+    if (target.username_lower === meLower) return json({ error:"Нельзя перевести ArseCoin самому себе" },400);
+    const ref = "t_"+crypto.randomUUID();
+    const result = await db("rpc/arsegramm_transfer_coins","", "POST", { p_from_username:meLower, p_to_username:target.username_lower, p_amount:amount, p_note:note, p_tx_id:ref });
+    const data = Array.isArray(result) ? result[0] : result;
+    return json({ ok:true, coins:data?.fromCoins, to:target.username, toName:target.user_data?.fullName || target.username, amount, note, ref });
+  }
+  if (path === "/api/reports" && method === "POST") {
+    const b = await req.json(), reason = clean(b.reason,500), target = await getUser(clean(b.targetUsername,32));
+    if (reason.length < 3 || !target) return json({ error:"Укажите пользователя и причину жалобы (минимум 3 символа)" },400);
+    const id = "r_"+crypto.randomUUID(), now = Date.now();
+    const payload = { id, reporter:me.username, reporterName:me.user_data?.fullName || me.username, targetUsername:target.username, messageId:clean(b.messageId,80), reason, status:"open", resolution:"", createdAt:now, resolvedBy:"" };
+    await db("arsegramm_reports","", "POST", { id, reporter_username_lower:meLower, target_username_lower:target.username_lower, payload, status:"open", created_at:now, updated_at:now }, "return=minimal");
+    return json({ ok:true, id });
+  }
+  if (path === "/api/admin/stats" && method === "GET") {
+    if (!["owner","admin"].includes(me.user_data?.role)) return json({ error:"Доступно только администраторам" },403);
+    const [users,messages,reports] = await Promise.all([
+      db("arsegramm_users","select=user_id,user_data&limit=10000"),
+      db("arsegramm_messages","select=id&limit=10000"),
+      db("arsegramm_reports","select=id,status&limit=10000")
+    ]);
+    const byRole:any = {user:0,moderator:0,admin:0,owner:0}; let totalCoins=0;
+    for (const u of users || []) { const role=u.user_data?.role || "user"; byRole[role]=(byRole[role]||0)+1; totalCoins+=Number(u.user_data?.coins||0); }
+    return json({ users:(users||[]).length, online:0, banned:(users||[]).filter((u:any)=>u.user_data?.banned).length, byRole, coinsInCirculation:totalCoins, messages:(messages||[]).length, reportsOpen:(reports||[]).filter((x:any)=>x.status==="open").length, reportsTotal:(reports||[]).length, version:VERSION, owner:"ezovsk1y" });
+  }
+  if (path === "/api/admin/users" && method === "GET") {
+    if (!["owner","admin"].includes(me.user_data?.role)) return json({ error:"Доступно только администраторам" },403);
+    const q=lower(url.searchParams.get("q")||"");
+    const rows=await db("arsegramm_users","select=user_id,username,username_lower,user_data,created_at&order=created_at.asc&limit=300");
+    return json({ users:(rows||[]).filter((u:any)=>!q||u.username_lower.includes(q)||String(u.user_data?.fullName||"").toLowerCase().includes(q)).map((u:any)=>({ ...publicUser(u), premium:u.user_data?.premium||null, banned:!!u.user_data?.banned, banReason:u.user_data?.banReason||"", createdAt:u.user_data?.createdAt||u.created_at, ownerLocked:u.username_lower==="ezovsk1y" })), canCreateUsers:me.user_data?.role==="owner" });
+  }
+  if (path === "/api/admin/audit" && method === "GET") {
+    if (!["owner","admin"].includes(me.user_data?.role)) return json({ error:"Доступно только администраторам" },403);
+    const limit=Math.max(1,Math.min(500,Number(url.searchParams.get("limit"))||200));
+    const rows=await db("arsegramm_audit","select=*&order=created_at.desc&limit="+limit);
+    return json({ entries:(rows||[]).map((x:any)=>({id:x.id,time:x.created_at,actor:x.actor_username_lower,action:x.action,target:x.target,details:JSON.stringify(x.details||{})})) });
+  }
+  if (path === "/api/admin/reports" && method === "GET") {
+    if (!["owner","admin","moderator"].includes(me.user_data?.role)) return json({ error:"Доступно только администрации" },403);
+    const status=clean(url.searchParams.get("status"),20);
+    const rows=await db("arsegramm_reports","select=*&"+(status?"status=eq."+encodeURIComponent(status)+"&":"")+"order=created_at.desc&limit=300");
+    return json({ reports:(rows||[]).map((x:any)=>x.payload) });
+  }
+  if (path.startsWith("/api/admin/reports/") && method === "PATCH") {
+    if (!["owner","admin","moderator"].includes(me.user_data?.role)) return json({ error:"Доступно только администрации" },403);
+    const id=decodeURIComponent(path.slice("/api/admin/reports/".length)), b=await req.json();
+    if (!["open","resolved","dismissed"].includes(b.status)) return json({ error:"Некорректный статус" },400);
+    const rows=await db("arsegramm_reports","select=payload&id=eq."+encodeURIComponent(id)+"&limit=1");
+    if (!rows?.[0]) return json({ error:"Жалоба не найдена" },404);
+    const payload={...rows[0].payload,status:b.status,resolution:clean(b.resolution,300),resolvedBy:b.status==="open"?"":me.username,resolvedAt:b.status==="open"?0:Date.now()};
+    await db("arsegramm_reports","id=eq."+encodeURIComponent(id),"PATCH",{payload,status:b.status,updated_at:Date.now()},"return=minimal");
+    return json({ok:true,report:payload});
+  }
+
+
+  if (path === "/api/sessions" && method === "GET") {
+    const rows = await db("arsegramm_sessions","select=token_hash,created_at,last_seen,ip,user_agent&username_lower=eq."+encodeURIComponent(meLower)+"&revoked_at=is.null&order=last_seen.desc&limit=100");
+    const currentHash = await sha256(session.token);
+    return json({ sessions:(rows||[]).map((x:any)=>({id:x.token_hash,current:x.token_hash===currentHash,createdAt:x.created_at,lastSeen:x.last_seen,ip:x.ip||"",userAgent:x.user_agent||""})) });
+  }
+  if (path === "/api/sessions/revoke-others" && method === "POST") {
+    const currentHash = await sha256(session.token), now=Date.now();
+    const rows=await db("arsegramm_sessions","select=token_hash&username_lower=eq."+encodeURIComponent(meLower)+"&revoked_at=is.null&token_hash=neq."+currentHash);
+    await db("arsegramm_sessions","username_lower=eq."+encodeURIComponent(meLower)+"&revoked_at=is.null&token_hash=neq."+currentHash,"PATCH",{revoked_at:now},"return=minimal");
+    return json({ok:true,revoked:(rows||[]).length});
+  }
+  if (path.startsWith("/api/sessions/") && method === "DELETE") {
+    const id=decodeURIComponent(path.slice("/api/sessions/".length));
+    const rows=await db("arsegramm_sessions","select=token_hash&token_hash=eq."+encodeURIComponent(id)+"&username_lower=eq."+encodeURIComponent(meLower)+"&revoked_at=is.null&limit=1");
+    if (!rows?.length) return json({error:"Сессия не найдена"},404);
+    await db("arsegramm_sessions","token_hash=eq."+encodeURIComponent(id),"PATCH",{revoked_at:Date.now()},"return=minimal");
+    return json({ok:true});
+  }
+  if (path.startsWith("/api/messages/") && path.endsWith("/pin") && method === "POST") {
+    const id=decodeURIComponent(path.slice("/api/messages/".length,-4));
+    const rows=await db("arsegramm_messages","select=id,payload&id=eq."+encodeURIComponent(id)+"&limit=1");
+    const msg=rows?.[0]?.payload;
+    if (!msg || (lower(msg.from)!==meLower && lower(msg.to)!==meLower)) return json({error:"Сообщение не найдено"},404);
+    const pins=Array.isArray(me.user_data?.pinnedMessages)?me.user_data.pinnedMessages.slice():[];
+    const at=pins.indexOf(id); let pinned;
+    if(at>=0){pins.splice(at,1);pinned=false;}else{pins.push(id);while(pins.length>100)pins.shift();pinned=true;}
+    await saveUser(me,{pinnedMessages:pins});
+    return json({ok:true,pinned,pinnedMessages:pins});
+  }
+  if (path === "/api/admin/config" && (method === "GET" || method === "PATCH")) {
+    if (!["owner","admin"].includes(me.user_data?.role)) return json({error:"Доступно только администраторам"},403);
+    const rows=await db("arsegramm_state","select=state_value&state_key=eq.config&limit=1");
+    const current=rows?.[0]?.state_value||{maxMessageLength:4000,maxFileSize:50*1024*1024,maxUploadMb:50};
+    if(method==="GET") return json({config:current});
+    const b=await req.json(), next={...current};
+    if(b.maxMessageLength!==undefined){const n=Number(b.maxMessageLength);if(!Number.isInteger(n)||n<100||n>20000)return json({error:"Длина сообщения: 100–20000 символов"},400);next.maxMessageLength=n;}
+    if(b.maxFileSize!==undefined){const n=Number(b.maxFileSize);if(!Number.isInteger(n)||n<1024||n>200*1024*1024)return json({error:"Размер файла: от 1 КБ до 200 МБ"},400);next.maxFileSize=n;next.maxUploadMb=Math.floor(n/1048576);}
+    await db("arsegramm_state","state_key=eq.config","DELETE");
+    await db("arsegramm_state","","POST",{state_key:"config",state_value:next,updated_at:Date.now()},"return=minimal");
+    return json({ok:true,config:next});
+  }
+
   if (path === "/api/gifts" && method === "GET") return json({ gifts: [], rarities: { common: "Обычный", rare: "Редкий", epic: "Эпический", legendary: "Легендарный" } });
-  if (path === "/api/wallet" && method === "GET") return json({ coins: Number(me.user_data?.coins || 0), lastBonusAt: Number(me.user_data?.lastBonusAt || 0), history: [] });
+  if (path === "/api/wallet" && method === "GET") {
+    const rows = await db("arsegramm_coin_transactions","select=id,from_username_lower,to_username_lower,amount,delta,tx_type,note,created_at&or=(from_username_lower.eq."+encodeURIComponent(meLower)+",to_username_lower.eq."+encodeURIComponent(meLower)+")&order=created_at.desc&limit=200");
+    return json({ coins:Number(me.user_data?.coins||0), lastBonusAt:Number(me.user_data?.lastBonusAt||0), history:(rows||[]).map((x:any)=>({id:x.id,from:x.from_username_lower,to:x.to_username_lower,amount:x.amount,delta:x.delta,type:x.tx_type,note:x.note,time:x.created_at})) });
+  }
   if (path === "/api/bonus" && method === "POST") {
     const last = Number(me.user_data?.lastBonusAt || 0), now = Date.now();
     if (now - last < 86400000) return json({ error: "Бонус ещё не доступен" }, 429);
     const coins = Number(me.user_data?.coins || 0) + 50;
     await saveUser(me, { coins, lastBonusAt: now });
+    await db("arsegramm_coin_transactions","", "POST", {id:"b_"+crypto.randomUUID(),from_username_lower:"system",to_username_lower:meLower,amount:50,delta:50,tx_type:"bonus",note:"Ежедневный бонус",payload:{},created_at:now},"return=minimal");
     return json({ ok: true, coins, amount: 50, lastBonusAt: now });
   }
   if (path === "/api/messages" && method === "POST") {
@@ -266,6 +481,32 @@ async function handleSocket(req: Request) {
         return;
       }
       if (data.type === "ping") { send({ type: "pong" }); return; }
+
+      if (data.type === "file") {
+        const to=clean(data.to,32), targetName=to.toLowerCase()==="favorites"?user.username:to;
+        const target=await getUser(targetName);
+        if(!target){send({type:"error",error:"Получатель не найден",id:data.id});return;}
+        const base64=String(data.data||"");
+        if(!base64 || base64.length>Math.ceil(50*1024*1024*1.4)+2048){send({type:"error",error:"Файл пустой или слишком большой",id:data.id});return;}
+        const binary=atob(base64), bytes=new Uint8Array(binary.length);
+        for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+        if(bytes.byteLength>50*1024*1024){send({type:"error",error:"Максимальный размер файла — 50 МБ",id:data.id});return;}
+        const mime=clean(data.mime,120)||"application/octet-stream";
+        if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml)$/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id:data.id});return;}
+        const name=clean(data.name,180).replace(/[\\/\\\\]/g,"_")||"file";
+        const id=clean(data.id,80)||crypto.randomUUID();
+        const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
+        const upload=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath,{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
+        if(!upload.ok){send({type:"error",error:"Не удалось загрузить файл в Supabase Storage",id});return;}
+        const fid="f_"+crypto.randomUUID(), now=Date.now();
+        const msg={id,type:"file",from:user.username,fromName:user.user_data?.fullName||user.username,to:to.toLowerCase()==="favorites"?"favorites":target.username,content:clean(data.content,300),name,size:bytes.byteLength,mime,fileId:fid,url:"/api/files/"+fid,replyTo:data.replyTo||null,forwardedFrom:clean(data.forwardedFrom,50)||null,edited:false,time:now,delivered:false,read:false};
+        await db("arsegramm_uploads","", "POST",{id:fid,owner_username_lower:lower(user.username),bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:bytes.byteLength,metadata:{name,messageId:id},created_at:now},"return=minimal");
+        await db("arsegramm_messages","", "POST",{id,from_username:user.username,from_username_lower:lower(user.username),to_username:msg.to,to_username_lower:lower(target.username),payload:msg,created_at:now},"return=minimal");
+        send({type:"message",message:msg});
+        send({type:"ack",id,chat:msg.to==="favorites"?"favorites":lower(msg.to),status:"sent"});
+        return;
+      }
+
       if (data.type === "message") {
         const msg = await insertMessage(user, data);
         send({ type: "message", message: msg });
