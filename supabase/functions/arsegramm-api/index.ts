@@ -252,7 +252,7 @@ async function handleSocket(req: Request) {
         poll = setInterval(async () => {
           if (closed || !user) return;
           try {
-            const rows = await db("arsegramm_messages", "select=payload,created_at&or=(from_username_lower.eq." + encodeURIComponent(lower(user.username)) + ",to_username_lower.eq." + encodeURIComponent(lower(user.username)) + ")undefined");
+            const rows = await db("arsegramm_messages", "select=payload,created_at&or=(from_username_lower.eq." + encodeURIComponent(lower(user.username)) + ",to_username_lower.eq." + encodeURIComponent(lower(user.username)) + ")&created_at=gte." + lastPoll + "&order=created_at.asc&limit=100");
             for (const row of rows || []) {
               const msg = row.payload;
               if (msg && !seen.has(String(msg.id))) {
