@@ -1,29 +1,37 @@
-# Arsegramm — Supabase migration
+# Arsegramm Cloud — миграция на Supabase
 
-The frontend remains on GitHub Pages. Supabase project: `ghmghatetbhqavybgemp` (Frankfurt, Free plan).
+Обновлено: 25 декабря 2026 года. Клиент: 5.0.0.
 
-## Current deployment
+## Архитектура
 
-- Edge Function: `arsegramm-api`
-- Function URL: `https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api`
-- Current function version: health/database connectivity check only.
-- Schema: `supabase/schema/arsegramm.sql`
-- The function is deliberately **not** wired into the production frontend yet: login, existing sessions, messaging and WebSocket/Realtime routes are not migrated.
+- Фронтенд: GitHub Pages, каталог `WEB/`.
+- База и API: Supabase, проект `ghmghatetbhqavybgemp`, регион Frankfurt, тариф Free.
+- API: `https://ghmghatetbhqavybgemp.supabase.co/functions/v1/arsegramm-api`.
+- Edge Function: `arsegramm-api`, активная версия 6.
+- Адрес API и публичный ключ встроены в `WEB/app/config.js`; пользователь не вводит и не выбирает сервер.
+- Секретный ключ базы хранится только в секретах Supabase и не попадает в браузер или Git.
 
-## Data and compatibility
+## Уже перенесено в Cloud API
 
-The existing Node server stores accounts, sessions, messages, coins, reports, audit, files, gifts, gift sales and support data in local JSON/SQLite files. Those runtime data files are not tracked in Git, so they cannot be imported from the repository. Do not delete the old server data.
+- Регистрация, вход, выход и сессии.
+- Профиль и настройки пользователя.
+- Список пользователей и поиск.
+- Личные текстовые сообщения и «Избранное».
+- Загрузка истории переписки.
+- Передача сообщений через WebSocket Edge Function с проверкой сессии и опросом новых записей.
+- Базовые операции редактирования и удаления собственных сообщений.
+- Чтение баланса и ежедневный бонус.
 
-Legacy passwords use Node.js scrypt hashes. The migration must verify those hashes without forcing password resets. Session tokens must be stored as SHA-256 hashes, never in plaintext.
+Пароли хешируются PBKDF2-SHA-256 (310 000 итераций), сессии хранятся как SHA-256-хеши токенов. Пароли в открытом виде не сохраняются.
 
-## Safety
+## Что ещё переносится
 
-All `arsegramm_*` tables have RLS enabled and no grants to `anon` or `authenticated`. Only trusted server-side code using the Supabase secret key may access them. Never put a secret/service-role key in GitHub Pages or any public repository.
+Следующие функции старого Node.js backend пока не подключены к новой базе: вложения и файловое хранилище, групповые чаты, каталог и отправка подарков, переводы ArseCoin, Premium, контакты и блокировки, жалобы, модерация, административная панель, часть уведомлений, статусы прочтения и полноценное Presence/Typing. Для неподключённых API возвращается сообщение о переносе функции.
 
-## Next steps
+## Чистый запуск
 
-1. Build the complete Edge Function API and preserve the existing response formats.
-2. Add a secure one-time import path for the user's existing JSON/SQLite export.
-3. Move uploads into a private Storage bucket.
-4. Implement authenticated realtime delivery and migrate the browser client.
-5. Test login, sessions, personal messages, edits/deletes, groups, reactions, and voice uploads before switching the frontend server URL.
+Пользователь запросил сброс старой базы и сохранение только профиля `ezovsk1y`. Таблицы Arsegramm созданы заново и сейчас пусты: импорт старых JSON/SQLite данных не выполнялся. Первый зарегистрированный аккаунт должен иметь username `ezovsk1y`; после его создания обычная регистрация будет доступна для следующих пользователей. Пароль задаётся непосредственно в форме регистрации — не отправляйте его в переписку.
+
+## Безопасность
+
+Все таблицы `arsegramm_*` имеют включённый RLS; роли `anon` и `authenticated` не имеют прямых прав на эти таблицы. Доступ к данным выполняется только Edge Function с секретным ключом. Существующие таблицы Telegram-бота не изменялись.
