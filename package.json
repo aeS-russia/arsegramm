@@ -1,13 +1,52 @@
 {
   "name": "arsegramm-cloud",
-  "version": "6.2.2",
+  "version": "6.2.3",
   "private": true,
-  "description": "Arsegramm Cloud — web client backed by Supabase",
+  "description": "Arsegramm Cloud desktop and web client backed by Supabase",
+  "main": "desktop/main.cjs",
   "scripts": {
     "start": "node scripts/open-cloud.js",
-    "check": "node --check scripts/server.js"
+    "check": "node --check scripts/server.js",
+    "desktop:dev": "electron .",
+    "desktop:build": "electron-builder --win nsis"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "^40.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.arsegramm.desktop",
+    "productName": "Arsegramm",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**/*",
+      "WEB/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Arsegramm-Setup-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Arsegramm"
+    }
   }
 }
