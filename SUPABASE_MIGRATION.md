@@ -1,6 +1,6 @@
 # Arsegramm Cloud migration status
 
-Updated: 25 December 2026. Cloud API version: 6.2.0 (Edge Function deployment version 9).
+Updated: 25 December 2026. Cloud API version: 6.2.1 (Edge Function deployment version 10).
 
 ## Architecture
 
@@ -23,9 +23,11 @@ Arsegramm-specific tables use the `arsegramm_*` prefix and have RLS enabled. The
 - User listing/search.
 - Direct text messages, history, edit/delete own messages, WebSocket delivery/polling.
 - Contacts and block lists.
+- Active session listing and revocation.
+- Message pin/unpin.
 - Wallet history, daily bonus, ArseCoin transfer through a database transaction function.
 - Premium plans and purchase.
-- Report creation and basic admin report/audit/stats/user views.
+- Report creation and basic admin report/audit/stats/user/config views.
 
 The existing `ezovsk1y` database account is pinned to role `owner` and lifetime Arse Premium. This is stored server-side in Supabase.
 
