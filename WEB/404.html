@@ -1,113 +1,103 @@
 <!DOCTYPE html>
 <html lang="ru" data-theme="light">
 <head>
-  <base href="/arsegramm/">
+  <base href="/">
+</head>
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#2864d7">
-  <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
-  <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=7.1.2">
+  <meta name="theme-color" content="#ffdc3d">
+  <meta name="description" content="Fungram — место для общения.">
+  <title>Fungram</title>
+  <link rel="stylesheet" href="app.css?v=8.3.0">
+  <link rel="stylesheet" href="ayugram-desktop.css?v=8.3.0">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Arsegramm">
+  <meta name="apple-mobile-web-app-title" content="Fungram">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Fungram Cloudflare Pages deployment check -->
 </head>
 <body>
-  <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Arsegramm</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
+  <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Fungram</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
 
-  <!-- ============ AUTH SCREEN ============ -->
-  <div id="authScreen" class="auth-screen" hidden>
-    <div class="auth-shell">
-      <section class="auth-hero" aria-label="О Arsegramm">
-        <div class="auth-hero-badge">
-          <img src="storage/icons/arsegramm-logo.png" alt="Arsegramm" width="72" height="72">
+  <!-- ============ FUNGRAM REGISTRATION ============ -->
+  <div id="authScreen" class="auth-screen fun-auth" hidden>
+    <div class="auth-shell fun-auth-shell">
+      <section class="auth-hero fun-auth-hero" aria-label="Fungram">
+        <div class="fun-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
+            <path d="M9 13.5C9 8.8 12.8 5 17.5 5h29C51.2 5 55 8.8 55 13.5v25C55 43.2 51.2 47 46.5 47H29L16 58V47h-1.5C9.8 47 6 43.2 6 38.5v-25Z" fill="currentColor"/>
+            <path d="m18 27 28-12-10 29-7-10-11-7Z" fill="#fff"/>
+            <path d="m29 34 17-19" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
         </div>
-        <span class="auth-kicker">Личное пространство для общения</span>
-        <h2>Ближе к людям.<br><span>Ближе к важному.</span></h2>
-        <p>Arsegramm объединяет переписки, людей и ваши цифровые вещи в одном спокойном и быстром пространстве.</p>
-        <ul class="auth-points">
-          <li><i></i>Личные диалоги и избранное — без лишнего шума</li>
-          <li><i></i>Профили с постоянным восьмизначным ID и персональной ссылкой</li>
-          <li><i></i>ArseCoin, подарки и Premium внутри одного приложения</li>
+        <div class="fun-wordmark">Fun<span>gram</span></div>
+        <p class="fun-tagline">Общайся. Делись. Будь на связи.</p>
+        <ul class="auth-points fun-auth-points">
+          <li><i></i><span><b>Простое общение</b><small>Личные сообщения и новые знакомства</small></span></li>
+          <li><i></i><span><b>Всё по делу</b><small>Чаты, группы и каналы в одном месте</small></span></li>
+          <li><i></i><span><b>Твой профиль</b><small>Настраивай пространство под себя</small></span></li>
         </ul>
       </section>
 
-      <div class="auth-card">
+      <section class="auth-card fun-auth-card">
         <div class="auth-logo">
-          <div class="auth-brand-row">
-            <span class="logo-badge">
-              <img src="storage/icons/arsegramm-logo.png" alt="" width="28" height="28">
-            </span>
-            <span class="auth-brand-name">Arsegramm</span>
-          </div>
-          <h1>Добро пожаловать</h1>
-          <p>Войдите или создайте аккаунт, чтобы начать общение.</p>
+          <span class="fun-form-kicker">FUNGRAM ACCOUNT</span>
+          <h1>Создать аккаунт</h1>
+          <p>Заполни несколько полей — и можно начинать.</p>
         </div>
 
-        <div class="auth-tabs" role="tablist">
-          <button type="button" class="auth-tab active" data-auth-tab="register" role="tab">Регистрация</button>
-          <button type="button" class="auth-tab" data-auth-tab="login" role="tab">Вход</button>
-        </div>
-
-        <form id="registerForm" class="auth-form" autocomplete="off">
-          <div class="field-row">
-            <label class="field">
-              <span>Имя</span>
-              <input id="regFullName" type="text" maxlength="50" placeholder="Как вас называть" required>
-            </label>
-            <label class="field">
-              <span>Username</span>
-              <input id="regUsername" type="text" maxlength="20" placeholder="arse_user" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required>
-            </label>
-          </div>
-          <div class="field-row">
-            <label class="field">
-              <span>Пароль</span>
-              <input id="regPassword" type="password" maxlength="100" placeholder="Не менее 8 символов" minlength="8" autocomplete="new-password" required>
-            </label>
-            <label class="field">
-              <span>Повторите пароль</span>
-              <input id="regPasswordRepeat" type="password" maxlength="100" placeholder="Повторите пароль" minlength="8" autocomplete="new-password" required>
-            </label>
-          </div>
+        <form id="registerForm" class="auth-form fun-register-form" autocomplete="on">
           <label class="field">
-            <span>Аватар (ссылка или файл)</span>
+            <span>Как тебя зовут</span>
+            <input id="regFullName" type="text" maxlength="50" placeholder="Имя" autocomplete="name" required>
+          </label>
+          <label class="field">
+            <span>Имя пользователя</span>
+            <input id="regUsername" type="text" maxlength="20" placeholder="username" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+            <small class="fun-field-hint">3–20 символов: латиница, цифры и нижнее подчёркивание.</small>
+          </label>
+          <label class="field">
+            <span>Пароль</span>
+            <input id="regPassword" type="password" maxlength="100" placeholder="Не менее 8 символов" minlength="8" autocomplete="new-password" required>
+          </label>
+          <label class="field">
+            <span>Повтори пароль</span>
+            <input id="regPasswordRepeat" type="password" maxlength="100" placeholder="Повтори пароль" minlength="8" autocomplete="new-password" required>
+          </label>
+          <label class="field fun-hidden-field" hidden>
+            <span>Аватар</span>
             <div class="avatar-pick-row">
-              <input id="regAvatar" type="text" maxlength="500" placeholder="https://… (необязательно)" style="flex:1">
+              <input id="regAvatar" type="text" maxlength="500">
               <button type="button" id="regAvatarPick" class="btn secondary sm">Фото</button>
               <img id="regAvatarPreview" class="avatar-prev-sm" alt="" hidden>
             </div>
           </label>
-          <label class="field">
-            <span>О себе</span>
-            <input id="regDescription" type="text" maxlength="300" placeholder="Пара слов о себе (необязательно)">
-          </label>
-          <button type="submit" class="btn primary block auth-submit" id="regSubmit">Создать аккаунт</button>
-          <p class="auth-note">Стартовый баланс — <b>0 ArseCoin</b>. Ежедневный бонус — <b>+<span id="regBonusCoins">50</span> AC</b>.</p>
+          <input id="regDescription" type="hidden" value="">
+          <button type="submit" class="btn primary block auth-submit fun-register-submit" id="regSubmit">Зарегистрироваться <span aria-hidden="true">→</span></button>
         </form>
 
-        <form id="loginForm" class="auth-form" autocomplete="off" hidden>
+        <form id="loginForm" class="auth-form" autocomplete="on" hidden>
           <label class="field">
-            <span>Username</span>
+            <span>Имя пользователя</span>
             <input id="loginUsername" type="text" maxlength="20" placeholder="username" autocomplete="username" required>
           </label>
           <label class="field">
             <span>Пароль</span>
             <input id="loginPassword" type="password" maxlength="100" placeholder="Пароль" autocomplete="current-password" required>
           </label>
-          <button type="submit" class="btn primary block auth-submit" id="loginSubmit">Войти</button>
-          <p class="auth-note">Используйте тот же аккаунт на компьютере, в браузере и на Android.</p>
+          <button type="submit" class="btn primary block auth-submit fun-register-submit" id="loginSubmit">Войти <span aria-hidden="true">→</span></button>
+          <p class="fun-auth-switch">Ещё нет аккаунта? <button type="button" class="auth-tab" data-auth-tab="register">Зарегистрироваться</button></p>
         </form>
 
+        <p class="fun-auth-switch" id="registerSwitch">Уже есть аккаунт? <button type="button" class="auth-tab" data-auth-tab="login">Войти</button></p>
         <div id="authError" class="auth-error" hidden></div>
-
-        <div class="auth-footer"><span>Arsegramm Cloud <i></i> Защищённое подключение</span></div>
-      </div>
+        <div class="auth-footer fun-auth-footer"><span>Fungram · Регистрация</span><span>Ваши данные защищены</span></div>
+      </section>
     </div>
   </div>
 
@@ -118,9 +108,9 @@
       <header class="side-head">
         <div class="brand">
           <span class="logo-badge">
-            <img src="storage/icons/arsegramm-logo.png" alt="" width="30" height="30">
+            <img src="storage/icons/fungram-logo.svg" alt="Fungram" width="30" height="30">
           </span>
-          <span class="brand-name">Arsegramm</span>
+          <span class="brand-name">Fungram</span>
           <span id="totalUnread" class="total-unread" hidden></span>
           <span id="connPill" class="conn-pill connecting"><i id="connDot"></i><span id="connText">Подключение…</span></span>
         </div>
@@ -187,38 +177,10 @@
 
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
-      <div id="chatEmpty" class="home-screen arse-home">
-        <header class="home-clean-header">
-          <div>
-            <span class="home-eyebrow">ARSEGRAMM</span>
-            <h1>Главная</h1>
-            <p>Ваши чаты, контакты и каналы — в одном месте.</p>
-          </div>
-          <button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button>
-        </header>
-        <section class="home-clean-welcome">
-          <div class="home-clean-welcome-copy">
-            <span class="home-clean-label">ЛИЧНОЕ ПРОСТРАНСТВО</span>
-            <h2>Рады видеть вас.</h2>
-            <p>Выберите диалог слева или начните новое общение.</p>
-            <button type="button" class="btn primary" id="homeFindPeople">Найти собеседника</button>
-          </div>
-          <div class="home-clean-account">
-            <span>ВАШ ID</span>
-            <strong id="homeProfileId">00000000</strong>
-            <button type="button" id="homeCopyProfile">Скопировать ссылку</button>
-          </div>
-        </section>
-        <section class="home-clean-section">
-          <div class="home-clean-section-head"><h3>Разделы</h3><span>Быстрый доступ</span></div>
-          <div class="home-clean-links">
-            <button type="button" id="homeFeatureContacts"><span class="home-clean-link-icon">⌕</span><span><b>Контакты</b><small>Ваш список людей</small></span><i>→</i></button>
-            <button type="button" id="homeFeatureFavorites"><span class="home-clean-link-icon">☆</span><span><b>Избранное</b><small>Сохранённые сообщения</small></span><i>→</i></button>
-            <button type="button" id="homeWallet"><span class="home-clean-link-icon">◈</span><span><b>ArseCoin</b><small>Баланс и подарки</small></span><i>→</i></button>
-            <button type="button" id="homeChannels" onclick="document.getElementById('navChannels').click()"><span class="home-clean-link-icon">▤</span><span><b>Каналы</b><small>Публикации и подписки</small></span><i>→</i></button>
-          </div>
-        </section>
-        <p class="home-clean-foot">Настройки приватности и управления аккаунтом находятся в разделе «Настройки».</p>
+      <div id="chatEmpty" class="home-screen arse-home fun-empty-state">
+        <img src="storage/icons/fungram-logo.svg" alt="Fungram" width="104" height="104">
+        <h1>Выберите диалог</h1>
+        <p>Ваши сообщения появятся здесь.</p>
       </div>
       <section id="chatView" class="chat-view" hidden>
         <header class="chat-header" id="chatHeader">
@@ -334,7 +296,7 @@
   <!-- ============ ADMIN PANEL ============ -->
   <div id="adminOverlay" class="admin-overlay" hidden>
     <header class="admin-top">
-      <span class="logo-badge"><img src="storage/icons/arsegramm-logo.png" alt="" width="26" height="26"></span>
+      <span class="logo-badge"><img src="storage/icons/fungram-logo.svg" alt="Fungram" width="26" height="26"></span>
       <h2>Админ-панель</h2>
       <span id="adminRoleBadge" class="role-badge"></span>
       <button id="adminCloseBtn" class="icon-btn" title="Закрыть админ-панель" aria-label="Закрыть админ-панель">
@@ -355,7 +317,7 @@
   <input type="file" id="bannerInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/x-icon,image/heic,image/heif" hidden>
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
-  <script src="app/config.js?v=7.1.2"></script>
-  <script src="app.js?v=7.1.2"></script>
+  <script src="app/config.js?v=7.4.1"></script>
+  <script src="app.js?v=8.3.0"></script>
 </body>
 </html>
