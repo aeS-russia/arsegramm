@@ -260,7 +260,7 @@ async function handleSocket(req: Request) {
         return;
       }
       if (data.type === "edit" || data.type === "delete") {
-        const rows = await db("arsegramm_messages", "select=id,payload& id=eq." + encodeURIComponent(clean(data.id, 80)) + "&limit=1");
+        const rows = await db("arsegramm_messages", "select=id,payload&id=eq." + encodeURIComponent(clean(data.id, 80)) + "&limit=1");
         const row = rows?.[0];
         if (!row || lower(row.payload?.from) !== lower(user.username)) return;
         if (data.type === "edit") {
