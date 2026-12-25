@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#2864d7">
   <meta name="description" content="Arsegramm — быстрый мессенджер с подарками и внутренней валютой ArseCoin.">
   <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=7.0.0">
+  <link rel="stylesheet" href="app.css?v=7.1.2">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/favicon-32.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
@@ -187,7 +187,39 @@
 
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
-      <div id="chatEmpty" class="home-screen arse-home"><div class="home-topline"><span class="home-eyebrow">ВАШЕ ПРОСТРАНСТВО</span><span class="home-cloud"><i></i> ARSEGRAMM CLOUD</span></div><section class="home-hero-panel arse-hero"><div class="home-hero-copy"><span class="home-kicker">Ваш мессенджер</span><h2>Всё важное —<br>в одном месте.</h2><p>Общайтесь, публикуйте новости, делитесь файлами и управляйте приватностью. Без лишнего шума.</p><div class="home-actions"><button type="button" class="btn primary" id="homeFindPeople">Начать общение <span>↗</span></button><button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button></div></div><div class="arse-hero-art"><div class="arse-art-card card-one"><span>✦</span><b>Личные чаты</b><small>Ваши разговоры</small></div><div class="arse-art-card card-two"><span>◉</span><b>Каналы</b><small>Новости и публикации</small></div><div class="arse-art-orb"></div></div></section><div class="home-section-head"><div><span class="home-eyebrow">РАЗДЕЛЫ</span><h3>Быстрый доступ</h3></div><span class="home-section-note">Arsegramm</span></div><div class="home-feature-grid arse-features"><button type="button" class="home-feature" id="homeFeatureContacts"><span class="home-feature-icon">↗</span><b>Контакты</b><small>Люди, с которыми вы общаетесь</small></button><button type="button" class="home-feature" id="homeFeatureFavorites"><span class="home-feature-icon">✳</span><b>Избранное</b><small>Личные заметки и файлы</small></button><button type="button" class="home-feature" id="homeWallet"><span class="home-feature-icon">◈</span><b>ArseCoin</b><small>Баланс, бонусы и подарки</small></button><button type="button" class="home-feature" id="homeChannels" onclick="document.getElementById('navChannels').click()"><span class="home-feature-icon">▤</span><b>Каналы</b><small>Создавайте свои сообщества</small></button></div><section class="home-profile-strip"><div class="home-profile-mark">ID</div><div class="home-profile-copy"><b id="homeProfileName">Ваш профиль</b><span>Ваш постоянный номер Arsegramm</span></div><code id="homeProfileId">00000000</code><button type="button" id="homeCopyProfile" aria-label="Скопировать ссылку на профиль">Ссылка ↗</button></section><div class="home-bottom-note">Вы управляете тем, что видят другие пользователи. Настройки приватности доступны в разделе «Настройки».</div></div>
+      <div id="chatEmpty" class="home-screen arse-home">
+        <header class="home-clean-header">
+          <div>
+            <span class="home-eyebrow">ARSEGRAMM</span>
+            <h1>Главная</h1>
+            <p>Ваши чаты, контакты и каналы — в одном месте.</p>
+          </div>
+          <button type="button" class="btn secondary" id="homeOpenProfile">Мой профиль</button>
+        </header>
+        <section class="home-clean-welcome">
+          <div class="home-clean-welcome-copy">
+            <span class="home-clean-label">ЛИЧНОЕ ПРОСТРАНСТВО</span>
+            <h2>Рады видеть вас.</h2>
+            <p>Выберите диалог слева или начните новое общение.</p>
+            <button type="button" class="btn primary" id="homeFindPeople">Найти собеседника</button>
+          </div>
+          <div class="home-clean-account">
+            <span>ВАШ ID</span>
+            <strong id="homeProfileId">00000000</strong>
+            <button type="button" id="homeCopyProfile">Скопировать ссылку</button>
+          </div>
+        </section>
+        <section class="home-clean-section">
+          <div class="home-clean-section-head"><h3>Разделы</h3><span>Быстрый доступ</span></div>
+          <div class="home-clean-links">
+            <button type="button" id="homeFeatureContacts"><span class="home-clean-link-icon">⌕</span><span><b>Контакты</b><small>Ваш список людей</small></span><i>→</i></button>
+            <button type="button" id="homeFeatureFavorites"><span class="home-clean-link-icon">☆</span><span><b>Избранное</b><small>Сохранённые сообщения</small></span><i>→</i></button>
+            <button type="button" id="homeWallet"><span class="home-clean-link-icon">◈</span><span><b>ArseCoin</b><small>Баланс и подарки</small></span><i>→</i></button>
+            <button type="button" id="homeChannels" onclick="document.getElementById('navChannels').click()"><span class="home-clean-link-icon">▤</span><span><b>Каналы</b><small>Публикации и подписки</small></span><i>→</i></button>
+          </div>
+        </section>
+        <p class="home-clean-foot">Настройки приватности и управления аккаунтом находятся в разделе «Настройки».</p>
+      </div>
       <section id="chatView" class="chat-view" hidden>
         <header class="chat-header" id="chatHeader">
           <button id="backBtn" class="icon-btn back-btn" title="Назад" aria-label="Назад">
@@ -319,10 +351,11 @@
 
   <input type="file" id="fileInput" multiple hidden>
   <input type="file" id="photoInput" accept="image/*" multiple hidden>
-  <input type="file" id="avatarInput" accept="image/*" hidden>
+  <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/x-icon,image/heic,image/heif" hidden>
+  <input type="file" id="bannerInput" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp,image/x-icon,image/heic,image/heif" hidden>
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
-  <script src="app/config.js?v=7.0.0"></script>
-  <script src="app.js?v=7.0.0"></script>
+  <script src="app/config.js?v=7.1.2"></script>
+  <script src="app.js?v=7.1.2"></script>
 </body>
 </html>
