@@ -1,19 +1,13 @@
 {
-  "name": "arsegramm-server",
-  "version": "4.3.0",
+  "name": "arsegramm-cloud",
+  "version": "6.2.0",
   "private": true,
-  "description": "Arsegramm realtime messaging backend",
-  "main": "scripts/server.js",
+  "description": "Arsegramm Cloud — web client backed by Supabase",
+  "scripts": {
+    "start": "node scripts/open-cloud.js",
+    "check": "node --check scripts/server.js"
+  },
   "engines": {
     "node": ">=20"
-  },
-  "scripts": {
-    "start": "node scripts/server.js",
-    "start:local": "set HOST=0.0.0.0&& node scripts/server.js",
-    "check": "node --check scripts/server.js",
-    "export:supabase": "node scripts/export-supabase.js"
-  },
-  "dependencies": {
-    "ws": "8.23.3"
   }
 }
