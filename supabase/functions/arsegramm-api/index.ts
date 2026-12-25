@@ -263,8 +263,8 @@ async function handleApi(req: Request, path: string, url: URL) {
     const bytes=new Uint8Array(await req.arrayBuffer());
     if(!bytes.length)return json({error:"Файл пустой"},400);
     if(bytes.byteLength>50*1024*1024)return json({error:"Максимальный размер файла — 50 МБ"},413);
-    if(/^(text\\/html|application\\/x-httpd-php|image\\/svg\\+xml|application\\/x-msdownload)/i.test(mime))return json({error:"Этот тип файла не поддерживается"},415);
-    const objectPath=meLower+"/chat/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
+    if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml|application\/x-msdownload)/i.test(mime))return json({error:"Этот тип файла не поддерживается"},415);
+    const objectPath=meLower+"/chat/"+crypto.randomUUID()+"-"+name.replace(/[^a-zA-Z0-9._ -]/g,"_");
     const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
     if(!stored.ok)return json({error:"Не удалось сохранить файл в хранилище"},502);
     const uploadId="f_"+crypto.randomUUID();
@@ -630,9 +630,9 @@ async function handleSocket(req: Request) {
           for(let k=0;k<binary.length;k++)bytes[k]=binary.charCodeAt(k);
           if(bytes.byteLength>50*1024*1024){send({type:"error",error:"Максимальный размер файла — 50 МБ",id});return;}
           mime=clean(data.mime,120)||"application/octet-stream";
-          if(/^(text\\/html|application\\/x-httpd-php|image\\/svg\\+xml)/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id});return;}
+          if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml)/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id});return;}
           name=clean(data.name,180).replace(/[\\/\\\\]/g,"_")||"file";size=bytes.byteLength;
-          const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^\\p{L}\\p{N}._ -]/gu,"_");
+          const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^a-zA-Z0-9._ -]/g,"_");
           const upload=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
           if(!upload.ok){send({type:"error",error:"Не удалось загрузить файл в Supabase Storage",id});return;}
           fid="f_"+crypto.randomUUID();
