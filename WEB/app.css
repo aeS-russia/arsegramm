@@ -181,3 +181,39 @@
  .field-row{grid-template-columns:1fr!important;gap:0!important}
 }
 @media(max-width:420px){.home-profile-strip{gap:7px}.home-profile-mark{width:29px;height:29px}.home-profile-strip code{font-size:10px;letter-spacing:.08em}.home-profile-copy span{max-width:120px}}
+
+
+/* Mobile home is a first-class screen, not a squeezed desktop layout */
+.mobile-home-card{display:none}
+@media(max-width:860px){
+ .side-head{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--border)}
+ .side-head .brand-name{color:var(--text)!important}
+ .side-head .logo-badge{background:var(--panel-2)!important;border:1px solid var(--border)!important}
+ .side-head .conn-pill{background:var(--panel-2)!important;color:var(--text-2)!important}
+ .side-head .conn-pill.online{color:#258b61!important;background:rgba(37,139,97,.10)!important}
+ .side-head .conn-pill.connecting{color:#a87918!important;background:rgba(168,121,24,.10)!important}
+ .side-head .conn-pill.offline{color:#bd4d55!important;background:rgba(189,77,85,.10)!important}
+ .mobile-home-card{display:block;margin:10px 13px 12px;padding:15px;border:1px solid var(--border);border-radius:14px;background:var(--panel);box-shadow:0 6px 20px rgba(20,35,55,.035)}
+ .mobile-home-intro{display:flex;flex-direction:column;gap:5px}
+ .mobile-home-intro b{font-size:20px;letter-spacing:-.045em;margin-top:3px}
+ .mobile-home-intro small{font-size:11px;color:var(--text-2)}
+ .mobile-home-id{display:flex;align-items:center;gap:10px;padding:10px 0 7px;margin-top:10px;border-top:1px solid var(--border)}
+ .mobile-home-id span{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--text-3)}
+ .mobile-home-id code{font-size:13px;letter-spacing:.12em;color:var(--text);margin-left:auto}
+ .mobile-home-id button{border:0;background:transparent;color:var(--accent);font-size:10px;font-weight:750;padding:5px}
+ .mobile-home-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:5px}
+ .mobile-home-actions button{border:1px solid var(--border);background:var(--panel-2);color:var(--text);border-radius:9px;padding:9px 5px;font-size:10px;font-weight:700}
+ .mobile-home-actions button:active{background:var(--accent-soft);border-color:var(--accent)}
+ .chat-area{display:none!important}
+ .app.chat-open .chat-area{display:flex!important}
+ .chat-header{background:var(--panel)!important;color:var(--text)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important}
+ .chat-peer,.chat-peer:hover{color:var(--text)!important}
+ .chat-peer .chat-name{color:var(--text)!important}
+ .chat-status,.chat-status.online{color:var(--text-2)!important}
+ .chat-header .icon-btn,.chat-header .back-btn{color:var(--text-2)!important}
+ .chat-header .icon-btn:hover{background:var(--hover)!important;color:var(--accent)!important}
+ .chat-header-actions .gift-btn{color:var(--accent)!important;background:var(--accent-soft)!important}
+ .chat-header .avatar{box-shadow:0 0 0 2px var(--border)!important}
+ .chats-list{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:420px){.mobile-home-card{margin:8px 10px 10px;padding:13px}.mobile-home-intro b{font-size:18px}}
