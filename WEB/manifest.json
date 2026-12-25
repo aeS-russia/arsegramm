@@ -1,7 +1,7 @@
 {
-  "name": "Arsegramm — мессенджер, подарки и ArseCoin",
+  "name": "Arsegramm — личное пространство",
   "short_name": "Arsegramm",
-  "description": "Arsegramm — мессенджер с личными чатами, файлами, подарками и внутренней валютой ArseCoin.",
+  "description": "Arsegramm — личные сообщения, профили, ArseCoin и цифровые подарки.",
   "lang": "ru",
   "dir": "ltr",
   "id": "./",
@@ -14,8 +14,8 @@
     "browser"
   ],
   "orientation": "any",
-  "background_color": "#eef1f4",
-  "theme_color": "#2864d7",
+  "background_color": "#f4f6f8",
+  "theme_color": "#315fcb",
   "categories": [
     "social",
     "communication"
