@@ -39,7 +39,9 @@ function detectImage(bytes: Uint8Array) {
 }
 async function storageDelete(path:string) {
   if(!path)return;
-  await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
+  const rows=await db("arsegramm_uploads","select=bucket_id&object_path=eq."+encodeURIComponent(path)+"&limit=1");
+  const bucket=clean(rows?.[0]?.bucket_id,80)||"arsegramm-files";
+  await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
   await db("arsegramm_uploads","object_path=eq."+encodeURIComponent(path),"DELETE");
 }
 function bytesToHex(b: ArrayBufferLike) {
@@ -96,7 +98,7 @@ function publicProfile(row: any) {
   return {
     userId: String(row.user_id || "").padStart(8, "0"), username: row.username,
     fullName: clean(d.fullName || row.username, 50), avatar: clean(d.avatar, 500), banner: clean(d.banner, 500), profileLayout: d.profileLayout || {},
-    description: clean(d.description, 300), role: d.role || "user", premium: d.premium || null,
+    description: clean(d.description, 300), fullName:d.banned?"Замороженный Аккаунт":clean(d.fullName||row.username,50), displayName:d.banned?"Замороженный Аккаунт":clean(d.fullName||row.username,50), accountStatus:d.banned?"frozen":"active", role: d.role || "user", premium: d.premium || null,
     verification: d.verification || {}, createdAt: Number(d.createdAt || row.created_at || 0),
   };
 }
@@ -104,7 +106,8 @@ function publicUser(row: any) {
   if (!row) return null;
   const d = row.user_data || {};
   const { passwordHash: _a, password_hash: _b, ...safe } = d;
-  return { ...safe, userId: String(row.user_id || "").padStart(8, "0"), username: row.username, usernameLower: row.username_lower, role: d.role || "user", coins: Number(d.coins || 0), settings: d.settings || {} };
+  const frozen=!!d.banned;
+  return { ...safe, fullName:frozen?"Замороженный Аккаунт":clean(d.fullName||row.username,50), displayName:frozen?"Замороженный Аккаунт":clean(d.fullName||row.username,50), accountStatus:frozen?"frozen":"active", userId: String(row.user_id || "").padStart(8, "0"), username: row.username, usernameLower: row.username_lower, role: d.role || "user", coins: Number(d.coins || 0), settings: d.settings || {} };
 }
 async function saveUser(row: any, patch: Record<string, unknown>) {
   const data = { ...(row.user_data || {}), ...patch };
@@ -127,7 +130,7 @@ async function auth(req: Request) {
   const session = rows?.[0];
   if (!session) return null;
   const user = await getUser(session.username_lower);
-  if (!user) return null;
+  if (!user || user.user_data?.banned) return null;
   await db("arsegramm_sessions", "token_hash=eq." + await sha256(token), "PATCH", { last_seen: Date.now() }, "return=minimal");
   return { user, token };
 }
@@ -184,7 +187,9 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)||!["avatar","banner"].includes(kind))return json({error:"Изображение не найдено"},404);
     const target=await getUser(username),objectPath=String(target?.user_data?.[kind]||"");
     if(!target||!objectPath.startsWith(lower(username)+"/profile/"+kind+"/"))return json({error:"Изображение не найдено"},404);
-    const stored=await fetch(PROJECT_URL+"/storage/v1/object/authenticated/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
+    const mediaRows=await db("arsegramm_uploads","select=bucket_id&object_path=eq."+encodeURIComponent(objectPath)+"&limit=1");
+    const bucket=clean(mediaRows?.[0]?.bucket_id,80)||"arsegramm-files";
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
     if(!stored.ok)return json({error:"Изображение недоступно"},404);
     const headers=new Headers(cors);headers.set("Content-Type",stored.headers.get("Content-Type")||"application/octet-stream");headers.set("Cache-Control","private, no-store, max-age=0, must-revalidate");headers.set("X-Content-Type-Options","nosniff");
     return new Response(stored.body,{status:200,headers});
@@ -221,6 +226,7 @@ async function handleApi(req: Request, path: string, url: URL) {
   if (path === "/api/login" && method === "POST") {
     const b = await req.json(), username = clean(b.username, 32), user = await getUser(username);
     if (!user || !(await verifyPassword(String(b.password || ""), user.password_hash))) return json({ error: "Неверный username или пароль" }, 401);
+    if(user.user_data?.banned)return json({error:"Замороженный Аккаунт",accountStatus:"frozen",displayName:"Замороженный Аккаунт"},403);
     const token = await createSession(user.username, req);
     return json({ user: publicUser(user), token });
   }
@@ -247,11 +253,11 @@ async function handleApi(req: Request, path: string, url: URL) {
     const detected=detectImage(bytes);
     if(!detected)return json({error:"Файл не распознан как поддерживаемое изображение"},415);
     const objectPath=meLower+"/profile/"+kind+"/"+crypto.randomUUID()+"."+detected.ext;
-    const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":detected.mime,"x-upsert":"true"},body:bytes});
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":detected.mime,"x-upsert":"true"},body:bytes});
     if(!stored.ok)return json({error:"Не удалось сохранить изображение в хранилище"},502);
     const uploadId=crypto.randomUUID();
     try{
-      await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"arsegramm-files",object_path:objectPath,content_type:detected.mime,byte_size:bytes.byteLength,metadata:{scope:"profile",kind}}, "return=minimal");
+      await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"FUN",object_path:objectPath,content_type:detected.mime,byte_size:bytes.byteLength,metadata:{scope:"profile",kind}}, "return=minimal");
       await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind});
     }catch(error){await storageDelete(objectPath);throw error}
     if(oldPath.startsWith(meLower+"/profile/"+kind+"/")&&oldPath!==objectPath)await storageDelete(oldPath);
@@ -265,10 +271,10 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(bytes.byteLength>50*1024*1024)return json({error:"Максимальный размер файла — 50 МБ"},413);
     if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml|application\/x-msdownload)/i.test(mime))return json({error:"Этот тип файла не поддерживается"},415);
     const objectPath=meLower+"/chat/"+crypto.randomUUID()+"-"+name.replace(/[^a-zA-Z0-9._ -]/g,"_");
-    const stored=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
+    const stored=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
     if(!stored.ok)return json({error:"Не удалось сохранить файл в хранилище"},502);
     const uploadId="f_"+crypto.randomUUID();
-    try{await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:bytes.byteLength,metadata:{name,scope:"chat-pending"},created_at:Date.now()},"return=minimal")}
+    try{await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"FUN",object_path:objectPath,content_type:mime,byte_size:bytes.byteLength,metadata:{name,scope:"chat-pending"},created_at:Date.now()},"return=minimal")}
     catch(error){await storageDelete(objectPath);throw error}
     return json({ok:true,uploadId,name,mime,size:bytes.byteLength});
   }
@@ -633,10 +639,10 @@ async function handleSocket(req: Request) {
           if(/^(text\/html|application\/x-httpd-php|image\/svg\+xml)/i.test(mime)){send({type:"error",error:"Этот тип файла не поддерживается",id});return;}
           name=clean(data.name,180).replace(/[\\/\\\\]/g,"_")||"file";size=bytes.byteLength;
           const objectPath=lower(user.username)+"/"+crypto.randomUUID()+"-"+name.replace(/[^a-zA-Z0-9._ -]/g,"_");
-          const upload=await fetch(PROJECT_URL+"/storage/v1/object/arsegramm-files/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
+          const upload=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":mime,"x-upsert":"false"},body:bytes});
           if(!upload.ok){send({type:"error",error:"Не удалось загрузить файл в Supabase Storage",id});return;}
           fid="f_"+crypto.randomUUID();
-          await db("arsegramm_uploads","", "POST",{id:fid,owner_username_lower:lower(user.username),bucket_id:"arsegramm-files",object_path:objectPath,content_type:mime,byte_size:size,metadata:{name,messageId:id,scope:"chat"},created_at:now},"return=minimal");
+          await db("arsegramm_uploads","", "POST",{id:fid,owner_username_lower:lower(user.username),bucket_id:"FUN",object_path:objectPath,content_type:mime,byte_size:size,metadata:{name,messageId:id,scope:"chat"},created_at:now},"return=minimal");
         }
         const msg={id,type:"file",from:user.username,fromName:user.user_data?.fullName||user.username,to:to.toLowerCase()==="favorites"?"favorites":target.username,content:clean(data.content,300),name,size,mime,fileId:fid,url:"/api/files/"+fid,replyTo:data.replyTo||null,forwardedFrom:clean(data.forwardedFrom,50)||null,edited:false,time:now,delivered:false,read:false,width:Number(data.width)||0,height:Number(data.height)||0,albumId:clean(data.albumId,100)||undefined,albumIndex:Number.isFinite(Number(data.albumIndex))?Number(data.albumIndex):undefined,albumSize:Number(data.albumSize)||undefined};
         if(file)await db("arsegramm_uploads","id=eq."+encodeURIComponent(fid),"PATCH",{metadata:{name,messageId:id,scope:"chat"}},"return=minimal");
