@@ -638,6 +638,20 @@ async function handleApi(req: Request, path: string, url: URL) {
     await db("arsegramm_messages","","POST",{id:msg.id,from_username:me.username,from_username_lower:meLower,to_username:target.username,to_username_lower:lower(target.username),payload:msg,created_at:now},"return=minimal");
     return json({ok:true,coins:coins-price,to:target.username,gift:snapshot,message:msg});
   }
+  if (path === "/api/gifts/convert" && method === "POST") {
+    const b=await req.json(),id=clean(b.messageId||b.id,100);
+    if(!id)return json({error:"Подарок не указан"},400);
+    const rows=await db("arsegramm_user_gifts","select=id,owner_username_lower,gift_data,status&id=eq."+encodeURIComponent(id)+"&owner_username_lower=eq."+encodeURIComponent(meLower)+"&limit=1");
+    const row=rows?.[0];if(!row)return json({error:"Подарок не найден"},404);
+    if(row.status!=="active"||row.gift_data?.converted)return json({error:"Этот подарок уже использован"},409);
+    const gift=row.gift_data||{},value=Math.max(1,Math.floor(Number(gift.convertValue)||Math.floor((Number(gift.price)||0)*0.7)));
+    const now=Date.now(),coins=Math.max(0,Math.floor(Number(me.user_data?.coins)||0))+value;
+    const updated={...gift,converted:true,convertedValue:value,convertedAt:now};
+    await db("arsegramm_user_gifts","id=eq."+encodeURIComponent(id)+"&owner_username_lower=eq."+encodeURIComponent(meLower),"PATCH",{gift_data:updated,status:"converted"},"return=minimal");
+    await saveUser(me,{coins});
+    await db("arsegramm_coin_transactions","","POST",{id:"gift_convert_"+id,from_username_lower:"system",to_username_lower:meLower,amount:value,delta:value,tx_type:"gift_convert",note:"Обмен подарка: "+clean(gift.name,80),payload:{giftId:row.gift_id,giftRecordId:id},created_at:now},"return=minimal");
+    return json({ok:true,value,coins,gift:updated});
+  }
   if (path === "/api/wallet" && method === "GET") {
     const rows = await db("arsegramm_coin_transactions","select=id,from_username_lower,to_username_lower,amount,delta,tx_type,note,created_at&or=(from_username_lower.eq."+encodeURIComponent(meLower)+",to_username_lower.eq."+encodeURIComponent(meLower)+")&order=created_at.desc&limit=200");
     const owned=await db("arsegramm_user_gifts","select=id,sender_username_lower,gift_id,gift_data,status,created_at&owner_username_lower=eq."+encodeURIComponent(meLower)+"&order=created_at.desc&limit=100");
