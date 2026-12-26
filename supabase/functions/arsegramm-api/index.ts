@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "8.8.0";
+const VERSION = "8.8.1";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -130,7 +130,12 @@ async function auth(req: Request) {
   const session = rows?.[0];
   if (!session) return null;
   const user = await getUser(session.username_lower);
-  if (!user || user.user_data?.banned) return null;
+  if (!user) return null;
+  if(user.user_data?.banned){
+    const until=Number(user.user_data?.banUntil)||0;
+    if(until>0&&until<=Date.now())await saveUser(user,{banned:false,banReason:"",banUntil:0,unbannedAt:Date.now(),unbannedBy:"system"});
+    else return null;
+  }
   await db("arsegramm_sessions", "token_hash=eq." + await sha256(token), "PATCH", { last_seen: Date.now() }, "return=minimal");
   return { user, token };
 }
@@ -237,7 +242,7 @@ async function handleApi(req: Request, path: string, url: URL) {
   if (path === "/api/login" && method === "POST") {
     const b = await req.json(), username = clean(b.username, 32), user = await getUser(username);
     if (!user || !(await verifyPassword(String(b.password || ""), user.password_hash))) return json({ error: "Неверный username или пароль" }, 401);
-    if(user.user_data?.banned)return json({error:"Замороженный Аккаунт",accountStatus:"frozen",displayName:"Замороженный Аккаунт"},403);
+    if(user.user_data?.banned){const until=Number(user.user_data?.banUntil)||0;if(until>0&&until<=Date.now())await saveUser(user,{banned:false,banReason:"",banUntil:0,unbannedAt:Date.now(),unbannedBy:"system"});else return json({error:"Замороженный Аккаунт",accountStatus:"frozen",displayName:"Замороженный Аккаунт"},403);}
     const token = await createSession(user.username, req);
     return json({ user: publicUser(user), token });
   }
@@ -493,6 +498,33 @@ async function handleApi(req: Request, path: string, url: URL) {
     const byRole:any = {user:0,moderator:0,admin:0,owner:0}; let totalCoins=0;
     for (const u of users || []) { const role=u.user_data?.role || "user"; byRole[role]=(byRole[role]||0)+1; totalCoins+=Number(u.user_data?.coins||0); }
     return json({ users:(users||[]).length, online:0, banned:(users||[]).filter((u:any)=>u.user_data?.banned).length, byRole, coinsInCirculation:totalCoins, messages:(messages||[]).length, reportsOpen:(reports||[]).filter((x:any)=>x.status==="open").length, reportsTotal:(reports||[]).length, version:VERSION, owner:"ezovsk1y" });
+  }
+  if(path.startsWith("/api/admin/users/")&&method==="PATCH"){
+    if(!["owner","admin"].includes(me.user_data?.role))return json({error:"Доступно только администраторам"},403);
+    const username=decodeURIComponent(path.slice("/api/admin/users/".length)).split("/")[0],target=await getUser(username);
+    if(!target)return json({error:"Пользователь не найден"},404);
+    const targetKey=lower(target.username);
+    if(targetKey==="ezovsk1y"||target.user_data?.role==="owner")return json({error:"Аккаунт владельца защищён"},403);
+    const b=await req.json(),patch:Record<string,unknown>={};
+    if(typeof b.banned==="boolean"){
+      if(b.banned){
+        const days=Math.max(0,Math.min(365,Number(b.banDays)||0));
+        patch.banned=true;patch.banReason=clean(b.banReason,200)||"Нарушение правил";
+        patch.banUntil=days?Date.now()+days*86400000:0;patch.bannedAt=Date.now();patch.bannedBy=me.username;
+      }else{
+        patch.banned=false;patch.banReason="";patch.banUntil=0;patch.unbannedAt=Date.now();patch.unbannedBy=me.username;
+      }
+    }
+    if(typeof b.role==="string"){
+      const role=clean(b.role,20);
+      if(!["user","moderator","admin"].includes(role))return json({error:"Недопустимая роль"},400);
+      if(me.user_data?.role!=="owner"&&role==="admin")return json({error:"Только владелец может назначать администраторов"},403);
+      patch.role=role;
+    }
+    if(!Object.keys(patch).length)return json({error:"Нет поддерживаемых изменений"},400);
+    await saveUser(target,patch);
+    await db("arsegramm_audit","","POST",{id:crypto.randomUUID(),created_at:Date.now(),actor_username_lower:meLower,action:b.banned===true?"ban":b.banned===false?"unban":"role_change",target:targetKey,details:patch},"return=minimal");
+    return json({ok:true,user:publicUser(target)});
   }
   if (path === "/api/admin/users" && method === "GET") {
     if (!["owner","admin"].includes(me.user_data?.role)) return json({ error:"Доступно только администраторам" },403);
