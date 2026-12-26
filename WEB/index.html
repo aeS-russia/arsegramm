@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#ffdc3d">
-  <meta name="description" content="Fungram — место для общения.">
+  <meta name="description" content="Arsegramm — мессенджер для общения.">
   <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=8.7.0">
-  <link rel="stylesheet" href="ayugram-desktop.css?v=8.7.0">
+  <link rel="stylesheet" href="app.css?v=8.8.0">
+  <link rel="stylesheet" href="ayugram-desktop.css?v=8.8.0">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="storage/icons/arsegramm-192.png" type="image/png">
   <link rel="apple-touch-icon" href="storage/icons/apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Fungram">
+  <meta name="apple-mobile-web-app-title" content="Arsegramm">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- Fungram Cloudflare Pages deployment check -->
+<!-- Arsegramm Cloudflare Pages deployment check -->
 </head>
 <body>
   <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Arsegramm</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
@@ -24,15 +24,11 @@
   <!-- ============ FUNGRAM REGISTRATION ============ -->
   <div id="authScreen" class="auth-screen fun-auth" hidden>
     <div class="auth-shell fun-auth-shell">
-      <section class="auth-hero fun-auth-hero" aria-label="Fungram">
-        <div class="fun-brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 64 64" width="48" height="48" fill="none">
-            <path d="M9 13.5C9 8.8 12.8 5 17.5 5h29C51.2 5 55 8.8 55 13.5v25C55 43.2 51.2 47 46.5 47H29L16 58V47h-1.5C9.8 47 6 43.2 6 38.5v-25Z" fill="currentColor"/>
-            <path d="m18 27 28-12-10 29-7-10-11-7Z" fill="#fff"/>
-            <path d="m29 34 17-19" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>
+      <section class="auth-hero fun-auth-hero" aria-label="Arsegramm">
+        <div class="fun-brand-mark arsegramm-brand-mark" aria-hidden="true">
+          <img src="storage/icons/arsegramm-192.png" alt="Arsegramm" width="52" height="52">
         </div>
-        <div class="fun-wordmark">Fun<span>gram</span></div>
+        <div class="fun-wordmark">Arsegramm</div>
         <p class="fun-tagline">Общайся. Делись. Будь на связи.</p>
         <ul class="auth-points fun-auth-points">
           <li><i></i><span><b>Простое общение</b><small>Личные сообщения и новые знакомства</small></span></li>
@@ -43,7 +39,7 @@
 
       <section class="auth-card fun-auth-card">
         <div class="auth-logo">
-          <span class="fun-form-kicker">FUNGRAM ACCOUNT</span>
+          <span class="fun-form-kicker">ARSEGRAMM ACCOUNT</span>
           <h1>Создать аккаунт</h1>
           <p>Заполни несколько полей — и можно начинать.</p>
         </div>
@@ -315,6 +311,6 @@
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
   <script src="app/config.js?v=7.4.1"></script>
-  <script src="app.js?v=8.7.0"></script>
+  <script src="app.js?v=8.8.0"></script>
 </body>
 </html>
