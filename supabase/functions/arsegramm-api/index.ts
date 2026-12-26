@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "8.8.1";
+const VERSION = "8.9.0";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -105,7 +105,7 @@ function publicProfile(row: any) {
 function publicUser(row: any) {
   if (!row) return null;
   const d = row.user_data || {};
-  const { passwordHash: _a, password_hash: _b, ...safe } = d;
+  const { passwordHash: _a, password_hash: _b, avatarStoragePath: _c, bannerStoragePath: _d, ...safe } = d;
   const frozen=!!d.banned;
   return { ...safe, fullName:frozen?"Замороженный Аккаунт":clean(d.fullName||row.username,50), displayName:frozen?"Замороженный Аккаунт":clean(d.fullName||row.username,50), accountStatus:frozen?"frozen":"active", userId: String(row.user_id || "").padStart(8, "0"), username: row.username, usernameLower: row.username_lower, role: d.role || "user", coins: Number(d.coins || 0), settings: d.settings || {} };
 }
@@ -190,9 +190,17 @@ async function handleApi(req: Request, path: string, url: URL) {
   if (path.startsWith("/api/profile-media/") && method === "GET") {
     const parts=path.slice("/api/profile-media/".length).split("/"),username=decodeURIComponent(parts[0]||""),kind=parts[1];
     if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)||!["avatar","banner"].includes(kind))return json({error:"Изображение не найдено"},404);
-    const target=await getUser(username),objectPath=String(target?.user_data?.[kind]||"");
-    if(!target||!objectPath.startsWith(lower(username)+"/profile/"+kind+"/"))return json({error:"Изображение не найдено"},404);
-    const mediaRows=await db("arsegramm_uploads","select=bucket_id&object_path=eq."+encodeURIComponent(objectPath)+"&limit=1");
+    const target=await getUser(username);
+    if(!target)return json({error:"Изображение не найдено"},404);
+    let objectPath=String(target.user_data?.[kind+"StoragePath"]||"");
+    let mediaRows:any[]=[];
+    if(!objectPath.startsWith(lower(username)+"/profile/"+kind+"/")){
+      mediaRows=await db("arsegramm_uploads","select=bucket_id,object_path,content_type,byte_size,created_at&owner_username_lower=eq."+encodeURIComponent(lower(username))+"&metadata->>scope=eq.profile&metadata->>kind=eq."+kind+"&order=created_at.desc&limit=1");
+      objectPath=String(mediaRows?.[0]?.object_path||"");
+    }else{
+      mediaRows=await db("arsegramm_uploads","select=bucket_id,object_path,content_type,byte_size,created_at&object_path=eq."+encodeURIComponent(objectPath)+"&limit=1");
+    }
+    if(!objectPath.startsWith(lower(username)+"/profile/"+kind+"/"))return json({error:"Изображение не найдено"},404);
     let bucket=clean(mediaRows?.[0]?.bucket_id,80)||"arsegramm-files";
     if(bucket!=="FUN"){
       const legacy=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
@@ -206,7 +214,7 @@ async function handleApi(req: Request, path: string, url: URL) {
       }
     }
     const stored=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
-    if(!stored.ok)return json({error:"Изображение недоступно"},404);
+    if(!stored.ok)return json({error:"Изображение недоступно",storageStatus:stored.status},404);
     const headers=new Headers(cors);headers.set("Content-Type",stored.headers.get("Content-Type")||"application/octet-stream");headers.set("Cache-Control","private, no-store, max-age=0, must-revalidate");headers.set("X-Content-Type-Options","nosniff");
     return new Response(stored.body,{status:200,headers});
   }
@@ -258,10 +266,11 @@ async function handleApi(req: Request, path: string, url: URL) {
   if(path.startsWith("/api/profile-media/")&&(method==="POST"||method==="DELETE")){
     const kind=path.slice("/api/profile-media/".length);
     if(!["avatar","banner"].includes(kind))return json({error:"Неизвестный тип изображения"},400);
-    const oldPath=String(me.user_data?.[kind]||"");
+    const oldPath=String(me.user_data?.[kind+"StoragePath"]||"");
     if(method==="DELETE"){
-      await saveUser(me,{[kind]:""});
-      if(oldPath.startsWith(meLower+"/profile/"+kind+"/"))await storageDelete(oldPath);
+      const oldStoragePath=String(me.user_data?.[kind+"StoragePath"]||"");
+      await saveUser(me,{[kind]:"",[kind+"StoragePath"]:""});
+      if(oldStoragePath.startsWith(meLower+"/profile/"+kind+"/"))await storageDelete(oldStoragePath);
       return json({ok:true,user:publicUser(me)});
     }
     const bytes=new Uint8Array(await req.arrayBuffer()),limit=kind==="avatar"?8*1024*1024:12*1024*1024;
@@ -270,11 +279,11 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(!detected)return json({error:"Файл не распознан как поддерживаемое изображение"},415);
     const objectPath=meLower+"/profile/"+kind+"/"+crypto.randomUUID()+"."+detected.ext;
     const stored=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":detected.mime,"x-upsert":"true"},body:bytes});
-    if(!stored.ok)return json({error:"Не удалось сохранить изображение в хранилище"},502);
+    if(!stored.ok){const detail=(await stored.text()).slice(0,500);console.error("FUN_PROFILE_UPLOAD_FAILED",kind,stored.status,detail);return json({error:"FUN не сохранил изображение",storageStatus:stored.status,detail},502);}
     const uploadId=crypto.randomUUID();
     try{
       await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"FUN",object_path:objectPath,content_type:detected.mime,byte_size:bytes.byteLength,metadata:{scope:"profile",kind}}, "return=minimal");
-      await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind});
+      await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind,[kind+"StoragePath"]:objectPath});
     }catch(error){await storageDelete(objectPath);throw error}
     if(oldPath.startsWith(meLower+"/profile/"+kind+"/")&&oldPath!==objectPath)await storageDelete(oldPath);
     return json({ok:true,user:publicUser(me),contentType:detected.mime,size:bytes.byteLength});
