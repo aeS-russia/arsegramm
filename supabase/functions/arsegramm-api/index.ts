@@ -188,7 +188,18 @@ async function handleApi(req: Request, path: string, url: URL) {
     const target=await getUser(username),objectPath=String(target?.user_data?.[kind]||"");
     if(!target||!objectPath.startsWith(lower(username)+"/profile/"+kind+"/"))return json({error:"Изображение не найдено"},404);
     const mediaRows=await db("arsegramm_uploads","select=bucket_id&object_path=eq."+encodeURIComponent(objectPath)+"&limit=1");
-    const bucket=clean(mediaRows?.[0]?.bucket_id,80)||"arsegramm-files";
+    let bucket=clean(mediaRows?.[0]?.bucket_id,80)||"arsegramm-files";
+    if(bucket!=="FUN"){
+      const legacy=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
+      if(legacy.ok){
+        const moved=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":legacy.headers.get("Content-Type")||"application/octet-stream","x-upsert":"true"},body:legacy.body});
+        if(moved.ok){
+          await db("arsegramm_uploads","object_path=eq."+encodeURIComponent(objectPath),"PATCH",{bucket_id:"FUN"},"return=minimal");
+          await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
+          bucket="FUN";
+        }
+      }
+    }
     const stored=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
     if(!stored.ok)return json({error:"Изображение недоступно"},404);
     const headers=new Headers(cors);headers.set("Content-Type",stored.headers.get("Content-Type")||"application/octet-stream");headers.set("Cache-Control","private, no-store, max-age=0, must-revalidate");headers.set("X-Content-Type-Options","nosniff");
