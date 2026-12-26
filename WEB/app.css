@@ -460,3 +460,24 @@ html,body{background:#171717!important;color:var(--fun-ink)}
  .messages-area{padding:12px 10px calc(8px + env(safe-area-inset-bottom))}
  .msg .bubble{max-width:84%}
 }
+
+/* FUNSERVER 8.10 — original gift animations */
+.ga-orbit{animation:funOrbit 4.2s ease-in-out infinite}
+.ga-comet{animation:funComet 2.8s ease-in-out infinite}
+.ga-aurora{animation:funAurora 3.8s ease-in-out infinite}
+.ga-reveal{animation:funReveal 2.6s cubic-bezier(.2,.8,.2,1) infinite}
+@keyframes funOrbit{0%,100%{transform:rotate(-8deg) translateY(0)}50%{transform:rotate(12deg) translateY(-7px)}}
+@keyframes funComet{0%,100%{transform:translate(-3px,3px) rotate(-8deg);filter:drop-shadow(0 3px 4px #fff5)}50%{transform:translate(5px,-6px) rotate(9deg);filter:drop-shadow(0 0 12px #fff)}}
+@keyframes funAurora{0%,100%{transform:scale(.96) rotate(-3deg);filter:hue-rotate(0) drop-shadow(0 0 5px #8df)}50%{transform:scale(1.12) rotate(3deg);filter:hue-rotate(35deg) drop-shadow(0 0 15px #8df)}}
+@keyframes funReveal{0%,100%{transform:translateY(2px) scale(.96) rotate(-3deg)}45%{transform:translateY(-8px) scale(1.13) rotate(4deg)}65%{transform:translateY(-2px) scale(1.04) rotate(-2deg)}}
+.bd-sunrise{background:linear-gradient(135deg,#e78d35,#f5c46b 48%,#e96c73)}
+.bd-cosmos{background:radial-gradient(circle at 50% 35%,#5866b8,#24284f 58%,#171d37)}
+.bd-peach{background:linear-gradient(135deg,#e88e83,#f5c5a1)}
+.bd-royal{background:linear-gradient(135deg,#35235f,#a36bcb 55%,#f0c77a)}
+.bd-night{background:linear-gradient(135deg,#101d42,#315a9d 58%,#8d70c8)}
+.bd-aurora{background:linear-gradient(125deg,#174f60,#387c82 35%,#7855a5 70%,#2d476f);background-size:180% 180%;animation:funAuroraBg 7s ease-in-out infinite}
+.bd-gold{background:linear-gradient(135deg,#76501d,#e7bd58 45%,#fff0b0 60%,#9a681e)}
+.pat-waves .gift-pattern{letter-spacing:10px;transform:rotate(-15deg)}
+.gift-bubble .gift-art{min-width:190px}
+@keyframes funAuroraBg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.ga-orbit,.ga-comet,.ga-aurora,.ga-reveal,.bd-aurora{animation:none!important}}
