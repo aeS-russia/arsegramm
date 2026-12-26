@@ -120,7 +120,7 @@ function funInit(){
  funSetupChat();
 }
 const funInitWatch=setInterval(()=>{if(document.getElementById("app")&&!document.getElementById("app").hidden){funInit();clearInterval(funInitWatch)}},300);
-new MutationObserver(()=>funInit()).observe(document.body,{childList:true,subtree:true});
+
 window.addEventListener("beforeunload",()=>{try{funEnd(true);funStream?.getTracks().forEach(t=>t.stop())}catch{}});
 
 window.addEventListener("DOMContentLoaded",()=>{initCookieNotice();ei().catch(e=>{console.error(e);try{nt("Ошибка запуска: "+e.message)}catch{}})})})();
