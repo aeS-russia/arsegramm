@@ -1,3 +1,5 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.90.1";
+
 (() => {
   const config = window.AES_ETS2_CONFIG || {};
   const fallback = [{
@@ -18,8 +20,8 @@
   const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   async function load() {
     try {
-      if (!window.supabase || !config.supabaseUrl || !config.supabaseKey) throw new Error("Supabase config missing");
-      const client = window.supabase.createClient(config.supabaseUrl,config.supabaseKey);
+      if (!config.supabaseUrl || !config.supabaseKey) throw new Error("Supabase config missing");
+      const client = createClient(config.supabaseUrl,config.supabaseKey);
       const {data,error} = await client.from("aes_ets2_mods").select("*").eq("status","published").order("featured",{ascending:false}).order("created_at",{ascending:false});
       if (error) throw error;
       if (data?.length) mods = data;
