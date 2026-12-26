@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#eef2f6">
-  <meta name="description" content="Arsegramm — мессенджер для общения.">
-  <title>Arsegramm</title>
-  <link rel="stylesheet" href="app.css?v=8.11.0">
+  <meta name="description" content="Fungram — мессенджер для общения.">
+  <title>Fungram</title>
+  <link rel="stylesheet" href="app.css?v=8.13.0">
   <link rel="stylesheet" href="ayugram-desktop.css?v=8.8.0">
   <link rel="icon" href="storage/icons/arsegramm.ico" sizes="any">
   <link rel="icon" href="storage/icons/arsegramm-192.png" type="image/png">
@@ -14,21 +14,21 @@
   <link rel="manifest" href="manifest.json">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Arsegramm">
+  <meta name="apple-mobile-web-app-title" content="Fungram">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<!-- Arsegramm Cloudflare Pages deployment check -->
+<!-- Fungram Cloudflare Pages deployment check -->
 </head>
 <body>
-  <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Arsegramm</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
+  <div id="startupScreen" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#f5f7fb;color:#172033;font:500 15px -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif"><div style="width:38px;height:38px;border:3px solid #dce5f3;border-top-color:#2864d7;border-radius:50%;animation:arsegrammSpin .8s linear infinite"></div><b style="font-size:20px">Fungram</b><span>Подключаем приложение…</span><style>@keyframes arsegrammSpin{to{transform:rotate(360deg)}}</style></div>
 
   <!-- ============ ARSEGRAMM REGISTRATION ============ -->
   <div id="authScreen" class="auth-screen fun-auth" hidden>
     <div class="auth-shell fun-auth-shell">
-      <section class="auth-hero fun-auth-hero" aria-label="Arsegramm">
+      <section class="auth-hero fun-auth-hero" aria-label="Fungram">
         <div class="fun-brand-mark arsegramm-brand-mark" aria-hidden="true">
-          <img src="storage/icons/arsegramm-192.png" alt="Arsegramm" width="52" height="52">
+          <img src="storage/icons/arsegramm-192.png" alt="Fungram" width="52" height="52">
         </div>
-        <div class="fun-wordmark">Arsegramm</div>
+        <div class="fun-wordmark">Fungram</div>
         <p class="fun-tagline">Общайся. Делись. Будь на связи.</p>
         <ul class="auth-points fun-auth-points">
           <li><i></i><span><b>Простое общение</b><small>Личные сообщения и новые знакомства</small></span></li>
@@ -89,7 +89,7 @@
 
         <p class="fun-auth-switch" id="registerSwitch">Уже есть аккаунт? <button type="button" class="auth-tab" data-auth-tab="login">Войти</button></p>
         <div id="authError" class="auth-error" hidden></div>
-        <div class="auth-footer fun-auth-footer"><span>Arsegramm · Регистрация</span><span>Ваши данные защищены</span></div>
+        <div class="auth-footer fun-auth-footer"><span>Fungram · Регистрация</span><span>Ваши данные защищены</span></div>
       </section>
     </div>
   </div>
@@ -101,9 +101,9 @@
       <header class="side-head">
         <div class="brand">
           <span class="logo-badge">
-            <img src="storage/icons/arsegramm-192.png" alt="Arsegramm" width="30" height="30">
+            <img src="storage/icons/arsegramm-192.png" alt="Fungram" width="30" height="30">
           </span>
-          <span class="brand-name">Arsegramm</span>
+          <span class="brand-name">Fungram</span>
           <span id="totalUnread" class="total-unread" hidden></span>
           <span id="connPill" class="conn-pill connecting"><i id="connDot"></i><span id="connText">Подключение…</span></span>
         </div>
@@ -171,7 +171,7 @@
     <!-- Chat Area -->
     <main class="chat-area" id="chatArea" data-wallpaper="default">
       <div id="chatEmpty" class="home-screen arse-home fun-empty-state">
-        <img src="storage/icons/arsegramm-192.png" alt="Arsegramm" width="104" height="104">
+        <img src="storage/icons/arsegramm-192.png" alt="Fungram" width="104" height="104">
         <h1>Выберите диалог</h1>
         <p>Ваши сообщения появятся здесь.</p>
       </div>
@@ -255,7 +255,7 @@
     </main>
   </div>
 
-  <div id="cookieNotice" class="cookie-notice" hidden><div><b>Локальные данные Arsegramm</b><p>Для входа нужно необходимое хранилище. Дополнительно можно сохранять архив чатов и историю уведомлений на этом устройстве. Рекламные трекеры не используются.</p></div><div class="cookie-actions"><button type="button" class="btn secondary sm" id="cookieNecessary">Только необходимые</button><button type="button" class="btn primary sm" id="cookieAllowPrefs">Разрешить предпочтения</button></div></div>
+  <div id="cookieNotice" class="cookie-notice" hidden><div><b>Локальные данные Fungram</b><p>Для входа нужно необходимое хранилище. Дополнительно можно сохранять архив чатов и историю уведомлений на этом устройстве. Рекламные трекеры не используются.</p></div><div class="cookie-actions"><button type="button" class="btn secondary sm" id="cookieNecessary">Только необходимые</button><button type="button" class="btn primary sm" id="cookieAllowPrefs">Разрешить предпочтения</button></div></div>
   <div id="publicProfileScreen" class="public-profile-screen" hidden></div>
 
   <!-- ============ SHEET OVERLAY (sections) ============ -->
@@ -289,7 +289,7 @@
   <!-- ============ ADMIN PANEL ============ -->
   <div id="adminOverlay" class="admin-overlay" hidden>
     <header class="admin-top">
-      <span class="logo-badge"><img src="storage/icons/arsegramm-192.png" alt="Arsegramm" width="26" height="26"></span>
+      <span class="logo-badge"><img src="storage/icons/arsegramm-192.png" alt="Fungram" width="26" height="26"></span>
       <h2>Админ-панель</h2>
       <span id="adminRoleBadge" class="role-badge"></span>
       <button id="adminCloseBtn" class="icon-btn" title="Закрыть админ-панель" aria-label="Закрыть админ-панель">
@@ -311,6 +311,6 @@
   <input type="file" id="wallpaperInput" accept="image/*" hidden>
 
   <script src="app/config.js?v=7.4.1"></script>
-  <script src="app.js?v=8.11.0"></script>
+  <script src="app.js?v=8.13.0"></script>
 </body>
 </html>
