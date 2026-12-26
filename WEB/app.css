@@ -481,3 +481,26 @@ html,body{background:#171717!important;color:var(--fun-ink)}
 .gift-bubble .gift-art{min-width:190px}
 @keyframes funAuroraBg{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
 @media(prefers-reduced-motion:reduce){.ga-orbit,.ga-comet,.ga-aurora,.ga-reveal,.bd-aurora{animation:none!important}}
+
+/* Fungram channel motion and discussions */
+.channel-post-enter{animation:funChannelIn .38s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+.channel-avatar-pulse{animation:funChannelPulse 3.2s ease-in-out infinite}
+.channel-comment-toggle{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:7px 11px;border:1px solid var(--border);border-radius:999px;background:var(--panel-2);color:var(--text-2);font:inherit;font-size:11px;cursor:pointer;transition:transform .2s ease,background .2s ease,color .2s ease}
+.channel-comment-toggle:hover{transform:translateY(-2px);background:var(--accent-soft);color:var(--accent)}
+.channel-comments{margin-top:12px;padding:12px;border-radius:12px;background:var(--panel-2);animation:funCommentOpen .24s ease both}
+.channel-comments[hidden]{display:none}
+.channel-comment-list{display:flex;flex-direction:column;gap:9px;margin-bottom:10px}
+.channel-comment{padding:9px 11px;border-radius:10px;background:var(--panel);animation:funChannelIn .22s ease both}
+.channel-comment b{font-size:11px}.channel-comment p{margin:4px 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}.channel-comment time{font-size:10px;color:var(--text-3)}
+.channel-comments form{display:flex;gap:8px;align-items:center}.channel-comments form .s-input{min-width:0;flex:1}
+.channel-comment-empty{display:block;color:var(--text-3);padding:8px}
+.channel-admin-panel{margin-top:16px}
+.channel-admin-add{display:flex;gap:8px}.channel-admin-add .s-input{min-width:0;flex:1}
+.channel-admin-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:12px 0;border-top:1px solid var(--border);animation:funChannelIn .25s ease both}
+.channel-admin-row>b{min-width:100px;font-size:12px}
+.channel-permissions{display:flex;flex-wrap:wrap;gap:10px;flex:1}
+.channel-permissions label{font-size:11px;color:var(--text-2);display:flex;align-items:center;gap:4px}
+@keyframes funChannelIn{from{opacity:0;transform:translateY(9px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes funChannelPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 13%,transparent)}}
+@keyframes funCommentOpen{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.channel-post-enter,.channel-avatar-pulse,.channel-comment,.channel-comments{animation:none!important;transition:none!important}}
