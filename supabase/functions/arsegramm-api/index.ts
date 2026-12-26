@@ -687,7 +687,7 @@ async function handleApi(req: Request, path: string, url: URL) {
 }
 async function handleSocket(req: Request) {
   const { socket, response } = Deno.upgradeWebSocket(req, { idleTimeout: 60 });
-  let user: any = null, lastPoll = Date.now() - 30000, poll: number | null = null, closed = false;
+  let user: any = null, lastPoll = Date.now() - 30000, lastCallPoll = Date.now() - 30000, poll: number | null = null, closed = false;
   const seen = new Set<string>();
   let resolveClosed!: () => void;
   const closedPromise = new Promise<void>((resolve) => { resolveClosed = resolve; });
@@ -722,11 +722,27 @@ async function handleSocket(req: Request) {
               }
               lastPoll = Math.max(lastPoll, Number(row.created_at || 0));
             }
+            const callRows = await db("arsegramm_call_signals", "select=id,from_username_lower,payload,created_at&to_username_lower=eq." + encodeURIComponent(lower(user.username)) + "&created_at=gte." + lastCallPoll + "&order=created_at.asc&limit=30");
+            for (const row of callRows || []) {
+              send({ type: "call_signal", from: row.from_username_lower, payload: row.payload });
+              lastCallPoll = Math.max(lastCallPoll, Number(row.created_at || 0) + 1);
+              await db("arsegramm_call_signals", "id=eq." + encodeURIComponent(row.id), "DELETE");
+            }
           } catch (e) { console.error("poll", e); }
-        }, 1800);
+        }, 1200);
         return;
       }
       if (data.type === "ping") { send({ type: "pong" }); return; }
+      if (data.type === "call_signal") {
+        const to = clean(data.to, 20).replace(/^@/, "");
+        if (!/^[a-zA-Z0-9_]{3,20}$/.test(to) || lower(to) === lower(user.username)) return;
+        const target = await getUser(to);
+        if (!target) { send({ type: "error", error: "Пользователь для звонка не найден" }); return; }
+        const payload = data.payload && typeof data.payload === "object" ? data.payload : {};
+        if (JSON.stringify(payload).length > 50000) { send({ type: "error", error: "Сигнал звонка слишком большой" }); return; }
+        await db("arsegramm_call_signals", "", "POST", { id: "cs_" + crypto.randomUUID(), from_username_lower: lower(user.username), to_username_lower: lower(target.username), payload, created_at: Date.now() }, "return=minimal");
+        return;
+      }
 
       if (data.type === "file") {
         const to=clean(data.to,32), targetName=to.toLowerCase()==="favorites"?user.username:to;
