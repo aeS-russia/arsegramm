@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "8.9.2";
+const VERSION = "8.10.0";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -616,10 +616,34 @@ async function handleApi(req: Request, path: string, url: URL) {
     return json({ok:true,config:next});
   }
 
-  if (path === "/api/gifts" && method === "GET") return json({ gifts: [], rarities: { common: "Обычный", rare: "Редкий", epic: "Эпический", legendary: "Легендарный" } });
+  if (path === "/api/gifts" && method === "GET") {
+    const rows=await db("arsegramm_gift_catalog","select=gift_id,gift_data&enabled=eq.true&order=updated_at.asc");
+    return json({gifts:(rows||[]).map((r:any)=>({...r.gift_data,id:r.gift_id})),rarities:{common:"Обычный",rare:"Редкий",epic:"Эпический",legendary:"Легендарный"}});
+  }
+  if (path === "/api/gifts/send" && method === "POST") {
+    const b=await req.json(),to=clean(b.to,20).replace(/^@/,""),giftId=clean(b.giftId,40),congrats=clean(b.congrats,200),requestId=clean(b.id,80);
+    if(!/^[a-zA-Z0-9_]{3,20}$/.test(to))return json({error:"Укажите корректный username получателя"},400);
+    if(lower(to)===meLower)return json({error:"Нельзя отправить подарок самому себе"},400);
+    const target=await getUser(to);if(!target)return json({error:"Получатель не найден"},404);
+    const catalog=await db("arsegramm_gift_catalog","select=gift_id,gift_data&gift_id=eq."+encodeURIComponent(giftId)+"&enabled=eq.true&limit=1");
+    const gift=catalog?.[0]?.gift_data;if(!gift)return json({error:"Подарок больше недоступен"},404);
+    const price=Math.max(0,Math.floor(Number(gift.price)||0)),coins=Math.max(0,Math.floor(Number(me.user_data?.coins)||0));
+    if(coins<price)return json({error:"Недостаточно ArseCoin"},400);
+    const now=Date.now(),id=requestId||crypto.randomUUID(),snapshot={...gift,id:giftId,serial:0,converted:false};
+    const giftRow={id,owner_username_lower:lower(target.username),sender_username_lower:meLower,gift_id:giftId,gift_data:{...snapshot,from:me.username,to:target.username,congrats},status:"active",created_at:now};
+    await db("arsegramm_user_gifts","","POST",giftRow,"return=minimal");
+    await saveUser(me,{coins:coins-price});
+    await db("arsegramm_coin_transactions","","POST",{id:"gift_"+id,from_username_lower:meLower,to_username_lower:lower(target.username),amount:price,delta:-price,tx_type:"gift",note:"Подарок: "+clean(gift.name,80),payload:{giftId,id},created_at:now},"return=minimal");
+    const msg={id:"giftmsg_"+id,type:"gift",from:me.username,fromName:me.user_data?.fullName||me.username,to:target.username,content:"",gift:{...snapshot,from:me.username,to:target.username,congrats},time:now,delivered:false,read:false};
+    await db("arsegramm_messages","","POST",{id:msg.id,from_username:me.username,from_username_lower:meLower,to_username:target.username,to_username_lower:lower(target.username),payload:msg,created_at:now},"return=minimal");
+    return json({ok:true,coins:coins-price,to:target.username,gift:snapshot,message:msg});
+  }
   if (path === "/api/wallet" && method === "GET") {
     const rows = await db("arsegramm_coin_transactions","select=id,from_username_lower,to_username_lower,amount,delta,tx_type,note,created_at&or=(from_username_lower.eq."+encodeURIComponent(meLower)+",to_username_lower.eq."+encodeURIComponent(meLower)+")&order=created_at.desc&limit=200");
-    return json({ coins:Number(me.user_data?.coins||0), lastBonusAt:Number(me.user_data?.lastBonusAt||0), history:(rows||[]).map((x:any)=>({id:x.id,from:x.from_username_lower,to:x.to_username_lower,amount:x.amount,delta:x.delta,type:x.tx_type,note:x.note,time:x.created_at})) });
+    const owned=await db("arsegramm_user_gifts","select=id,sender_username_lower,gift_id,gift_data,status,created_at&owner_username_lower=eq."+encodeURIComponent(meLower)+"&order=created_at.desc&limit=100");
+    const sent=await db("arsegramm_user_gifts","select=id,owner_username_lower,gift_id,gift_data,status,created_at&sender_username_lower=eq."+encodeURIComponent(meLower)+"&order=created_at.desc&limit=100");
+    const shape=(x:any)=>({id:x.id,gift:x.gift_data,from:x.sender_username_lower,to:x.owner_username_lower,time:x.created_at,status:x.status});
+    return json({coins:Number(me.user_data?.coins||0),lastBonusAt:Number(me.user_data?.lastBonusAt||0),history:(rows||[]).map((x:any)=>({id:x.id,from:x.from_username_lower,to:x.to_username_lower,amount:x.amount,delta:x.delta,type:x.tx_type,note:x.note,time:x.created_at})),giftsReceived:(owned||[]).map(shape),giftsSent:(sent||[]).map(shape)});
   }
   if (path === "/api/bonus" && method === "POST") {
     const last = Number(me.user_data?.lastBonusAt || 0), now = Date.now();
