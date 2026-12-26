@@ -504,3 +504,40 @@ html,body{background:#171717!important;color:var(--fun-ink)}
 @keyframes funChannelPulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent)}50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 13%,transparent)}}
 @keyframes funCommentOpen{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.channel-post-enter,.channel-avatar-pulse,.channel-comment,.channel-comments{animation:none!important;transition:none!important}}
+
+/* Fungram 8.13.0 — lightweight motion and media */
+.nav-row{justify-content:flex-start}
+.nav-profile{margin-left:0}
+.nav-btn{transition:background .16s ease,color .16s ease,transform .16s ease}
+.nav-btn:active,.icon-btn:active{transform:scale(.94)}
+.fun-plus-menu{position:absolute;z-index:80;top:calc(100% + 9px);right:0;width:244px;padding:7px;background:var(--panel);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);animation:funMenuIn .16s ease;transform-origin:top right}
+.fun-plus-menu button{display:flex;width:100%;flex-direction:column;align-items:flex-start;gap:3px;padding:11px 12px;border:0;border-radius:11px;background:transparent;color:var(--text);text-align:left;cursor:pointer;transition:background .14s ease}
+.fun-plus-menu button:hover{background:var(--hover)}
+.fun-plus-menu button b{font-size:13px;font-weight:700}
+.fun-plus-menu button small{padding-left:25px;color:var(--text-2);font-size:11px}
+.fun-voice-note{display:flex;align-items:center;gap:10px;min-width:min(280px,70vw);padding:4px 2px}
+.fun-voice-note>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--accent);color:white;font-size:20px;flex-shrink:0}
+.fun-voice-note>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.fun-voice-note b{font-size:12px}
+.fun-voice-note audio{width:100%;height:34px;max-width:250px}
+.fun-round-note{width:230px;max-width:68vw;aspect-ratio:1;position:relative;overflow:hidden;border-radius:50%;background:#101820}
+.fun-round-note video{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;background:#101820}
+.fun-round-note:after{content:"";position:absolute;inset:0;border:2px solid #ffffff30;border-radius:50%;pointer-events:none}
+.fun-round-note video::-webkit-media-controls-panel{border-radius:0 0 50% 50%}
+.fun-video-file video{display:block;width:min(320px,70vw);max-height:300px;border-radius:13px;background:#000}
+.fun-video-file small{display:block;margin-top:5px;color:var(--text-2)}
+.fun-call-overlay{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:18px;background:#050b13c9;backdrop-filter:blur(12px);animation:funFade .16s ease}
+.fun-call-card{width:min(520px,100%);padding:22px;border:1px solid #ffffff20;border-radius:24px;background:#17212b;color:#f6f9fc;box-shadow:0 24px 80px #0008;display:flex;flex-direction:column;align-items:center;gap:14px}
+.fun-call-card>b{font-size:19px}
+#funCallStatus{color:#b6c4d2;font-size:13px}
+.fun-call-videos{width:100%;display:flex;gap:8px;align-items:center;justify-content:center;min-height:100px}
+.fun-call-videos video{width:48%;max-height:280px;aspect-ratio:4/3;object-fit:cover;border-radius:14px;background:#0b1118}
+.fun-call-videos video:only-child{width:100%}
+.fun-call-actions{display:flex;gap:10px;justify-content:center}
+#funVoiceBtn.recording,#funRoundBtn.recording{color:white;background:#e5484d;animation:funRecordPulse 1s ease-in-out infinite}
+.channel-post,.msg,.channel-card{animation:funFade .18s ease both}
+@keyframes funMenuIn{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes funFade{from{opacity:0}to{opacity:1}}
+@keyframes funRecordPulse{50%{box-shadow:0 0 0 7px #e5484d2c}}
+@media(max-width:860px){.fun-plus-menu{right:0;left:auto}.fun-round-note{width:min(230px,68vw)}.fun-call-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.fun-plus-menu,.fun-call-overlay,.fun-round-note,.fun-voice-note{animation:none!important}.nav-btn,.icon-btn{transition:none!important}}
