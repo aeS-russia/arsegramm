@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101311"><meta name="description" content="aeS ETS2 — модификации, инструменты и оптимизация Euro Truck Simulator 2 от группы aeS.">
+  <title>aeS — ETS2 Mods</title><link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.90.1"></script>
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar"><a class="brand" href="#"><span class="brand-mark">ae<span>S</span></span><span class="brand-copy">aeS <small>EURO TRUCK SIMULATOR 2</small></span></a>
+    <nav><a href="#mods">Модификации</a><a href="#about">О проекте</a><a href="#support">Поддержка</a></nav>
+    <a class="top-cta" href="#mods">Открыть каталог <span>↗</span></a>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><div class="eyebrow"><i></i> НЕЗАВИСИМАЯ ГРУППА МОДДИНГА aeS</div>
+        <h1>Дорога.<br><em>Без границ.</em></h1>
+        <p>Модификации и полезные инструменты для Euro Truck Simulator 2. Создаём, тестируем и развиваем вместе с сообществом.</p>
+        <div class="hero-actions"><a class="button primary" href="#mods">Смотреть моды <span>↘</span></a><a class="button ghost" href="#about">О группе aeS</a></div>
+        <div class="hero-meta"><span><b>01</b> Авторские разработки</span><span><b>02</b> Проверенные файлы</span><span><b>03</b> Поддержка сообщества</span></div>
+      </div>
+      <div class="hero-art"><div class="art-glow"></div><div class="art-grid"></div><div class="road-lines"></div><div class="art-label">EURO<br>TRUCK<br><strong>SIMULATOR 2</strong></div><div class="art-stamp">aeS<br><small>MOD LAB</small></div><div class="art-bottom"><span>BUILT FOR THE ROAD</span><span>EST. 2026</span></div></div>
+    </section>
+    <section class="ticker"><div>MODS THAT MOVE YOU <b>✳</b> MADE BY aeS <b>✳</b> EURO TRUCK SIMULATOR 2 <b>✳</b> MODS THAT MOVE YOU <b>✳</b> MADE BY aeS <b>✳</b></div></section>
+    <section class="catalog section" id="mods">
+      <div class="section-head"><div><div class="eyebrow">БИБЛИОТЕКА aeS</div><h2>Каталог <em>модов</em></h2></div><span class="catalog-count" id="catalogCount">ЗАГРУЗКА…</span></div>
+      <div class="toolbar"><label class="search"><span>⌕</span><input id="searchInput" type="search" placeholder="Найти модификацию…"></label><div class="filters" id="filters"><button class="filter active" data-category="all">Все</button><button class="filter" data-category="optimization">Оптимизация</button><button class="filter" data-category="gameplay">Геймплей</button><button class="filter" data-category="graphics">Графика</button><button class="filter" data-category="other">Другое</button></div></div>
+      <div class="mod-grid" id="modGrid"><div class="loading-card"><span class="loader"></span>Загружаем каталог aeS…</div></div>
+    </section>
+    <section class="featured section" id="about"><div class="feature-mark">aeS<span>®</span></div><div><div class="eyebrow">МЫ — aeS</div><h2>Не просто моды.<br><em>Новый опыт.</em></h2><p>aeS — команда, которая разрабатывает собственные дополнения и инструменты для ETS2. Наша цель — делать игру удобнее, интереснее и стабильнее, не усложняя установку.</p></div><div class="feature-side"><span>01 / QUALITY</span><span>02 / COMMUNITY</span><span>03 / DEVELOPMENT</span></div></section>
+    <section class="support section" id="support"><div><div class="eyebrow">ЕСТЬ ВОПРОС?</div><h2>Мы на <em>связи.</em></h2><p>Нашёл ошибку или хочешь предложить идею? Напиши команде aeS.</p></div><a class="button primary" href="https://github.com/aeS-russia" target="_blank" rel="noreferrer">GitHub группы <span>↗</span></a></section>
+  </main>
+  <footer><a class="brand" href="#"><span class="brand-mark">ae<span>S</span></span><span class="brand-copy">aeS <small>MOD LAB</small></span></a><span>© 2026 aeS. Неофициальные модификации для ETS2.</span><span>EURO TRUCK SIMULATOR 2</span></footer>
+  <dialog id="modDialog"><button class="dialog-close" id="closeDialog" aria-label="Закрыть">×</button><div id="dialogContent"></div></dialog>
+  <script src="./config.js"></script><script src="./app.js"></script>
+</body></html>
