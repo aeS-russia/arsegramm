@@ -192,7 +192,7 @@ async function handleApi(req: Request, path: string, url: URL) {
     if(bucket!=="FUN"){
       const legacy=await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
       if(legacy.ok){
-        const moved=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":legacy.headers.get("Content-Type")||"application/octet-stream","x-upsert":"true"},body:legacy.body});
+        const moved=await fetch(PROJECT_URL+"/storage/v1/object/FUN/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY,"Content-Type":legacy.headers.get("Content-Type")||"application/octet-stream","x-upsert":"true"},body:new Uint8Array(await legacy.arrayBuffer())});
         if(moved.ok){
           await db("arsegramm_uploads","object_path=eq."+encodeURIComponent(objectPath),"PATCH",{bucket_id:"FUN"},"return=minimal");
           await fetch(PROJECT_URL+"/storage/v1/object/"+encodeURIComponent(bucket)+"/"+objectPath.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY}});
