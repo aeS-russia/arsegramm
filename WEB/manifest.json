@@ -1,7 +1,7 @@
 {
-  "name": "Fungram",
-  "short_name": "Fungram",
-  "description": "Fungram — мессенджер для общения.",
+  "name": "Arsegramm",
+  "short_name": "Arsegramm",
+  "description": "Arsegramm — мессенджер для общения.",
   "lang": "ru",
   "dir": "ltr",
   "id": "./",
@@ -22,22 +22,19 @@
   ],
   "icons": [
     {
-      "src": "icons/icon-192.png",
+      "src": "storage/icons/arsegramm-192.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png",
+      "src": "storage/icons/arsegramm-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "src": "storage/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
     }
   ]
 }
