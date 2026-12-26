@@ -1,5 +1,5 @@
-/* Arsegramm service worker (v8.11.0). Scope: ./ (repository subfolder safe). */
-const CACHE = 'arsegramm-pwa-v8.11.0';
+/* Fungram service worker (v8.13.0). Scope: ./ (repository subfolder safe). */
+const CACHE = 'fungram-pwa-v8.13.0';
 const PRECACHE = [
   "./",
   "./index.html",
