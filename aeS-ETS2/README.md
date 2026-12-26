@@ -22,3 +22,6 @@ PowerShell-скрипт делает резервную копию игрово�
 `powershell -ExecutionPolicy Bypass -File .\aeS-Optimizer.ps1 -DisableVSync`
 
 Чтобы восстановить настройки, верните созданный файл `config.cfg.aeS-backup-...` на место `config.cfg`.
+
+## Публикация
+Cloudflare Pages project: `aes-ets2`, production branch: `ets2-site`, root directory: `aeS-ETS2`.
