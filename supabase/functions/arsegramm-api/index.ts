@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "8.9.1";
+const VERSION = "8.9.2";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -186,7 +186,16 @@ async function insertMessage(from: any, data: any) {
 }
 async function handleApi(req: Request, path: string, url: URL) {
   const method = req.method;
-  if (path === "/api/info" && method === "GET") return json({ name: APP_NAME, version: VERSION });
+  if (path === "/api/info" && method === "GET") return json({ name: APP_NAME, server: "FUNSERVER", company: "FUN", group: "aeS Russia", version: VERSION });
+  if(path==="/api/funserver/health"&&method==="GET"){
+    try{
+      await db("arsegramm_users","select=username_lower&limit=1");
+      const storage=await fetch(PROJECT_URL+"/storage/v1/bucket/FUN",{headers:{apikey:DB_KEY,Authorization:"Bearer "+DB_KEY},cache:"no-store"});
+      const storageOk=storage.ok;
+      if(!storageOk)return json({server:"FUNSERVER",status:"degraded",database:"online",storage:"offline"},503);
+      return json({server:"FUNSERVER",company:"FUN",group:"aeS Russia",status:"online",database:"online",storage:"online",bucket:"FUN",version:VERSION,checkedAt:Date.now()});
+    }catch(error){console.error("FUNSERVER_HEALTH_FAILED",String(error));return json({server:"FUNSERVER",status:"offline",database:"unknown",storage:"unknown"},503)}
+  }
   if (path.startsWith("/api/profile-media/") && method === "GET") {
     const parts=path.slice("/api/profile-media/".length).split("/"),username=decodeURIComponent(parts[0]||""),kind=parts[1];
     if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)||!["avatar","banner"].includes(kind))return json({error:"Изображение не найдено"},404);
