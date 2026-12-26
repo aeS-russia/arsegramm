@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "8.9.0";
+const VERSION = "8.9.1";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -283,7 +283,7 @@ async function handleApi(req: Request, path: string, url: URL) {
     const uploadId=crypto.randomUUID();
     try{
       await db("arsegramm_uploads","", "POST",{id:uploadId,owner_username_lower:meLower,bucket_id:"FUN",object_path:objectPath,content_type:detected.mime,byte_size:bytes.byteLength,metadata:{scope:"profile",kind}}, "return=minimal");
-      await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind,[kind+"StoragePath"]:objectPath});
+      await saveUser(me,{[kind]:"/api/profile-media/"+encodeURIComponent(meName)+"/"+kind+"?v="+Date.now(),[kind+"StoragePath"]:objectPath,[kind+"UpdatedAt"]:Date.now()});
     }catch(error){await storageDelete(objectPath);throw error}
     if(oldPath.startsWith(meLower+"/profile/"+kind+"/")&&oldPath!==objectPath)await storageDelete(oldPath);
     return json({ok:true,user:publicUser(me),contentType:detected.mime,size:bytes.byteLength});
