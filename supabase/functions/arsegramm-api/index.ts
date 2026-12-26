@@ -6,7 +6,7 @@ const DB_KEY = SECRET_MAP.default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") |
 const PUBLIC_MAP = JSON.parse(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS") || "{}");
 const PUBLIC_KEY = PUBLIC_MAP.default || Deno.env.get("SUPABASE_ANON_KEY") || "";
 const APP_NAME = "Arsegramm";
-const VERSION = "7.0.0";
+const VERSION = "8.8.0";
 const MAX_MESSAGE = 4000;
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -97,7 +97,7 @@ function publicProfile(row: any) {
   const d = row.user_data || {};
   return {
     userId: String(row.user_id || "").padStart(8, "0"), username: row.username,
-    fullName: clean(d.fullName || row.username, 50), avatar: clean(d.avatar, 500), banner: clean(d.banner, 500), profileLayout: d.profileLayout || {},
+    avatar: clean(d.avatar, 500), banner: clean(d.banner, 500), profileLayout: d.profileLayout || {},
     description: clean(d.description, 300), fullName:d.banned?"Замороженный Аккаунт":clean(d.fullName||row.username,50), displayName:d.banned?"Замороженный Аккаунт":clean(d.fullName||row.username,50), accountStatus:d.banned?"frozen":"active", role: d.role || "user", premium: d.premium || null,
     verification: d.verification || {}, createdAt: Number(d.createdAt || row.created_at || 0),
   };
