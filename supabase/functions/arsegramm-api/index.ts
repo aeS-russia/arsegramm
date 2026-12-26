@@ -369,6 +369,18 @@ async function handleApi(req: Request, path: string, url: URL) {
       await db("arsegramm_channel_members","", "POST",{channel_id:id,username_lower:meLower,member_role:"owner",joined_at:now},"return=minimal");
       return json({ok:true,channel:{id,title,slug,description,isPublic,owner:meLower,subscribed:true,memberRole:"owner",inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(inviteCode)}});
     }
+    if(action==="update"){
+      const id=clean(b.id,80),rows=await db("arsegramm_channels","select=id,owner_username_lower&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=rows?.[0];
+      if(!channel)return json({error:"Канал не найден"},404);
+      if(channel.owner_username_lower!==meLower)return json({error:"Настраивать канал может только создатель"},403);
+      const patch:any={};
+      if(typeof b.isPublic==="boolean")patch.is_public=b.isPublic;
+      if(typeof b.discussionEnabled==="boolean")patch.discussion_enabled=b.discussionEnabled;
+      if(b.title!==undefined){const title=clean(b.title,60);if(title.length<2)return json({error:"Название слишком короткое"},400);patch.title=title;}
+      if(b.description!==undefined)patch.description=clean(b.description,300);
+      await db("arsegramm_channels","id=eq."+encodeURIComponent(id),"PATCH",patch,"return=minimal");
+      return json({ok:true});
+    }
     if(action==="join"||action==="leave"){
       const id=clean(b.id,80),rows=await db("arsegramm_channels","select=id,is_public,invite_code&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=rows?.[0];
       if(!channel)return json({error:"Канал не найден"},404);
