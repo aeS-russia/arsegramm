@@ -400,13 +400,13 @@ async function handleApi(req: Request, path: string, url: URL) {
   }
   if(path.startsWith("/api/channels/")&&path.endsWith("/posts")){
     const id=decodeURIComponent(path.slice("/api/channels/".length,-"/posts".length));
-    const found=await db("arsegramm_channels","select=id,title,slug,owner_username_lower,description,is_public,invite_code&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=found?.[0];
+    const found=await db("arsegramm_channels","select=id,title,slug,owner_username_lower,description,is_public,discussion_enabled,invite_code&id=eq."+encodeURIComponent(id)+"&limit=1"),channel=found?.[0];
     if(!channel)return json({error:"Канал не найден"},404);
-    const memberships=await db("arsegramm_channel_members","select=member_role&channel_id=eq."+encodeURIComponent(id)+"&username_lower=eq."+encodeURIComponent(meLower)+"&limit=1"),membership=memberships?.[0];
+    const memberships=await db("arsegramm_channel_members","select=member_role,permissions&channel_id=eq."+encodeURIComponent(id)+"&username_lower=eq."+encodeURIComponent(meLower)+"&limit=1"),membership=memberships?.[0];
     if(!membership)return json({error:"Сначала подпишитесь на канал"},403);
     if(method==="GET"){
       const rows=await db("arsegramm_channel_posts","select=id,payload,created_at&channel_id=eq."+encodeURIComponent(id)+"&order=created_at.asc&limit=300");
-      return json({channel:{id:channel.id,title:channel.title,slug:channel.slug,description:channel.description,isPublic:channel.is_public,owner:channel.owner_username_lower,memberRole:membership.member_role,inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(channel.invite_code)},posts:(rows||[]).map((x:any)=>x.payload)});
+      return json({channel:{id:channel.id,title:channel.title,slug:channel.slug,description:channel.description,isPublic:channel.is_public,discussionEnabled:channel.discussion_enabled!==false,owner:channel.owner_username_lower,memberRole:membership.member_role,inviteUrl:"https://aeS-russia.github.io/arsegramm/?invite="+encodeURIComponent(channel.invite_code)},posts:(rows||[]).map((x:any)=>x.payload)});
     }
     if(method==="POST"){
       if(!["owner","admin","editor"].includes(membership.member_role))return json({error:"Публиковать сообщения могут только владелец и редакторы"},403);
